@@ -1,0 +1,28 @@
+{
+  "name": "calmclock",
+  "version": "2.0.0",
+  "private": true,
+  "description": "A distraction-free focus timer with guided breathing exercises.",
+  "scripts": {
+    "dev": "npm run build && serve dist -l 3000 --no-clipboard",
+    "start": "serve dist -l 3000 --no-clipboard",
+    "generate-icons": "node scripts/generate-icons.cjs",
+    "build": "npm run generate-icons && node scripts/build.cjs",
+    "android:sync": "npm run build && cap sync android",
+    "android:open": "cap open android",
+    "test": "npm run build && playwright test"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.5.2",
+    "@fontsource/cormorant-garamond": "^5.3.0",
+    "@fontsource/plus-jakarta-sans": "^5.3.0",
+    "@fontsource/space-mono": "^5.3.0",
+    "@napi-rs/canvas": "^0.1.53",
+    "@playwright/test": "^1.63.0",
+    "serve": "^14.2.6"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.5.2",
+    "@capacitor/core": "^8.5.2"
+  }
+}

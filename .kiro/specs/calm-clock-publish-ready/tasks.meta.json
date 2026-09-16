@@ -1,0 +1,377 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Replace the sound-OFF SVG in `updateSoundIcon()` with the speaker-slash design": [
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787940787282
+      },
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787940805393
+      },
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787941804753
+      }
+    ],
+    "2.1 Implement the `vibrate(pattern)` wrapper function inside the IIFE": [
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787940787418
+      },
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787940806163
+      },
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787941805307
+      }
+    ],
+    "2.2 Wire haptic call sites into the four lifecycle functions": [
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787940787512
+      },
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787941820951
+      },
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787942438745
+      }
+    ],
+    "3.1 Add Custom button and hidden input to the Duration Dock HTML": [
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787940787600
+      },
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787940806980
+      },
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787941806463
+      }
+    ],
+    "3.2 Add `.dock-input-custom` CSS to the `<style>` block in `index.html`": [
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787940787695
+      },
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787940807817
+      },
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787941807605
+      }
+    ],
+    "3.3 Implement `validateCustomDuration(raw)` pure function inside the IIFE": [
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787940787825
+      },
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787940808580
+      },
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787941809056
+      }
+    ],
+    "3.5 Implement custom duration JS controller inside the IIFE": [
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787940787931
+      },
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787941821763
+      },
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787942437870
+      }
+    ],
+    "3.6 Add disabled-state handling and localStorage restore for custom duration": [
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787940788016
+      },
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787942466323
+      }
+    ],
+    "4. Checkpoint — core in-IIFE features": [
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787940788109
+      }
+    ],
+    "5.1 Write `sw.js` with install, activate, and fetch handlers": [
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787940788202
+      },
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787940813916
+      },
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787941809896
+      }
+    ],
+    "5.2 Register the Service Worker from `index.html`": [
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787940788291
+      },
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787941822479
+      },
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787942439637
+      }
+    ],
+    "6.1 Install `@napi-rs/canvas` as a dev dependency": [
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787940788382
+      },
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787941823286
+      },
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787942440400
+      }
+    ],
+    "6.2 Create `scripts/generate-icons.js`": [
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787940788502
+      },
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787942467004
+      }
+    ],
+    "6.3 Add `generate-icons` npm script to `package.json`": [
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787940788605
+      }
+    ],
+    "7.1 Replace icon entries in `manifest.json` with PNG file references": [
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787940788743
+      },
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787942467837
+      }
+    ],
+    "7.2 Add Apple Touch Icon link to `index.html` `<head>`": [
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787940788872
+      }
+    ],
+    "8.1 Add the History Module functions inside the IIFE": [
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787940789004
+      },
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787940814754
+      },
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787941810786
+      }
+    ],
+    "8.7 Add Stats Panel HTML to `index.html` body": [
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787940789140
+      },
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787940815401
+      },
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787941811853
+      }
+    ],
+    "8.8 Add Stats Panel CSS to the `<style>` block in `index.html`": [
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787940789269
+      },
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787940816252
+      },
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787941812747
+      }
+    ],
+    "8.9 Implement Stats Panel JS controller inside the IIFE": [
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787940789405
+      },
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787942468599
+      }
+    ],
+    "8.10 Wire `recordSession()` into the session completion flow": [
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787940789588
+      },
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787942469472
+      }
+    ],
+    "9. Checkpoint — stats and IIFE features": [
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787940789692
+      }
+    ],
+    "10.1 Create `scripts/build.js`": [
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787940789819
+      }
+    ],
+    "10.2 Update `package.json` with build and generate-icons scripts": [
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787940789909
+      }
+    ],
+    "10.3 Create or update `.gitignore`": [
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787940789980
+      }
+    ],
+    "10.4 Create `netlify.toml`": [
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787940790054
+      }
+    ],
+    "10.5 Create `.github/workflows/deploy.yml`": [
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787940790154
+      }
+    ],
+    "11. Final checkpoint — full build verification": [
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787940790213
+      }
+    ],
+    "1. Fix the sound toggle icon in `index.html`": [
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787941804989
+      }
+    ],
+    "2. Add haptic feedback at session lifecycle transitions in `index.html`": [
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787942438946
+      }
+    ],
+    "5. Create the Service Worker (`sw.js`)": [
+      {
+        "executionId": "bcd26a09-b663-42a4-902c-283512299bb1",
+        "chatSessionId": "sess_cb3bd695-1a31-424a-ba31-d1a590387ddc",
+        "timestamp": 1787942439827
+      }
+    ]
+  }
+}
