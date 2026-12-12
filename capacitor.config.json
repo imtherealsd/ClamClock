@@ -2,5 +2,14 @@
   "appId": "app.sdlabs.calmclock",
   "appName": "CalmClock",
   "webDir": "dist",
-  "android": { "allowMixedContent": false, "backgroundColor": "#fdfdfb" }
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#F7F6F0"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_calmclock",
+      "iconColor": "#064E3B"
+    }
+  }
 }

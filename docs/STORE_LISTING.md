@@ -2,36 +2,40 @@
 
 App name: **CalmClock: Focus & Breathe**
 
-Short description: **A quiet focus timer with guided breathing breaks. Offline and distraction-free.**
+Short description: **3D hourglass focus timer, ambient soundscapes & guided breathing. 100% offline.**
 
 Full description:
 
 Make room for one thing at a time.
 
-CalmClock pairs focused work with a short guided breathing break. Choose a preset session or set your own duration from 1 to 180 minutes, write an optional intention, and begin.
+CalmClock pairs calm, distraction-free focus sessions with bundled ambient soundscapes and a one-minute guided breathing reset. Choose a preset duration or set your own timer from 1 to 180 minutes, add an optional intention, and begin.
 
-After focusing, follow five gentle breathing cycles or skip the exercise when you are ready to move on.
+Watch real-time golden sand flow smoothly through the sculptural 3D hourglass as you work. When your focus session finishes, follow five gentle 4-4-4 breathing cycles—or toggle post-session breathing anytime.
 
-• Preset and custom focus sessions
-• Pause, resume, and recover your countdown when you return
-• One-minute guided breathing breaks
-• Light and dark themes, plus a minimal focus view
-• Optional sound cues while the app is active
-• Local history of your last 90 completed sessions
-• Offline use, no account, no ads
+• Interactive 3D hourglass with real-time flowing sand and realistic light/dark glass styling
+• Four bundled offline ambient soundscapes: Midnight Rain, Zen Forest, Deep Lo-Fi & Singing Bowls
+• Independent Session Bells toggle so you can enjoy gentle start/end chimes even during silent focus
+• Preset sessions (15m–60m) and custom focus durations (1–180 min)
+• Pause, resume, double-tap controls, and accurate countdown recovery when you return
+• One-minute guided breathing break with luminous visual pacing (toggleable On/Off)
+• Sanctuary Ivory (Light) and Obsidian (Dark) themes
+• Private on-device focus history (last 90 sessions) — no account, no ads, no tracking
 
-CalmClock does not send notifications or sound background alarms. If your focus session ends while the app is closed, return to begin your breathing break.
+By default, CalmClock keeps cues within the active session. In the Android app, you can optionally enable a gentle local completion notification if your focus session finishes in the background—or simply reopen CalmClock anytime to continue into your breathing break.
 
-Your preferences and session history stay on your device. Clear completed sessions at any time from the statistics panel.
+Your preferences and session history remain strictly on your device and can be cleared anytime from the statistics panel.
 
-Suggested category: Productivity. Confirm in Play Console.
+Suggested category: Productivity (Free, No Ads, No In-App Purchases).
 
 Support email: sdlabofficial02@gmail.com
 
-App icon: [`icons/icon-512.png`](../icons/icon-512.png). It is a 512 × 512 PNG under the Play Console 1 MB limit.
+Play Store graphic assets included in repository:
+- App icon (`512 × 512`): [`icons/icon-512.png`](../icons/icon-512.png)
+- Feature graphic (`1024 × 500`): [`docs/feature-graphic.png`](feature-graphic.png)
+- Store screenshots (`1080 × 2160`): [`docs/store-screenshots/`](store-screenshots/) (`01-focus-session.png` through `05-session-statistics.png`)
 
-Missing before submission: public privacy-policy URL, 1024 × 500 feature graphic, audience/content-rating declarations and signed AAB. The current portrait screenshots are in [`docs/store-screenshots`](store-screenshots/); recapture from the signed Android build before submission if any native chrome or layout changes.
+Remaining before first Play Console upload:
+- Live HTTPS `privacy.html` URL (host via `.github/workflows/pages.yml` on GitHub Pages)
+- Private upload keystore (`*.jks`) & signed release App Bundle (`.aab`) — see [`CREATE_UPLOAD_KEY.md`](CREATE_UPLOAD_KEY.md)
 
-Suggested screenshot sequence: focus timer, guided breathing, dark theme, session statistics. Do not present conceptual Pro features as available.
-
-Release notes: First testing release of CalmClock by SD LABS. Offline focus sessions, guided breathing, custom durations and local session history.
+Release notes: Initial public release of CalmClock by SD LABS. 3D living hourglass focus timer, bundled ambient soundscapes, guided breathing break, custom durations, light/dark themes, and private offline session history.

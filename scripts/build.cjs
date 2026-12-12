@@ -7,6 +7,9 @@ for (const file of ['index.html', 'manifest.json', 'sw.js', 'privacy.html', 'app
   fs.copyFileSync(path.join(root, file), path.join(dist, file));
 }
 fs.cpSync(path.join(root, 'icons'), path.join(dist, 'icons'), { recursive: true });
+if (fs.existsSync(path.join(root, 'sounds'))) {
+  fs.cpSync(path.join(root, 'sounds'), path.join(dist, 'sounds'), { recursive: true });
+}
 fs.mkdirSync(path.join(dist, 'fonts'), { recursive: true });
 let css = '';
 for (const [family, weights] of Object.entries({'cormorant-garamond':[300,400,500], 'plus-jakarta-sans':[300,400,500,600], 'space-mono':[400]})) {

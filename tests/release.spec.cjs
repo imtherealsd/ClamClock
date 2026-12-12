@@ -114,3 +114,84 @@ test('app loads without script errors or external requests', async ({ page }) =>
   expect(errors).toEqual([]);
   expect(external).toEqual([]);
 });
+
+test('session bells toggle, safe-area fallback, and back gesture handler work on web', async ({ page }) => {
+  await page.locator('#soundChip').click();
+  await expect(page.locator('#soundOverlay')).toBeVisible();
+  const bellBtn = page.locator('#bellToggleBtn');
+  await expect(bellBtn).toHaveAttribute('aria-checked', 'true');
+  await expect(bellBtn).toHaveText('Enabled');
+  await bellBtn.click();
+  await expect(bellBtn).toHaveAttribute('aria-checked', 'false');
+  await expect(bellBtn).toHaveText('Off');
+  expect(await page.evaluate(() => localStorage.getItem('cc_chimes'))).toBe('false');
+
+  expect(await page.evaluate(() => window.__calmClockHandleBack())).toBe(true);
+  await expect(page.locator('#soundOverlay')).toBeHidden();
+
+  await page.locator('#customDurationBtn').click();
+  await expect(page.locator('#customDurationInput')).toBeVisible();
+  expect(await page.evaluate(() => window.__calmClockHandleBack())).toBe(true);
+  await expect(page.locator('#customDurationInput')).toBeHidden();
+
+  await page.locator('#focusModeToggle').click();
+  await expect(page.locator('body')).toHaveClass(/focus-mode/);
+  expect(await page.evaluate(() => window.__calmClockHandleBack())).toBe(true);
+  await expect(page.locator('body')).not.toHaveClass(/focus-mode/);
+
+  expect(await page.evaluate(() => window.__calmClockHandleBack())).toBe(false);
+
+  await page.locator('#statsToggle').click();
+  await expect(page.locator('#notifPrefRow')).toBeHidden();
+});
+
+test('native bridge syncs system bars, wake lock, and completion notifications', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__nativeCalls = { readyCount: 0, keepScreenOn: [], barTheme: [], barStyle: [], scheduled: [], cancelled: [] };
+    window.CalmNative = {
+      notifyAppReady() { window.__nativeCalls.readyCount += 1; },
+      setKeepScreenOn(val) { window.__nativeCalls.keepScreenOn.push(val); },
+      setSystemBarTheme(val) { window.__nativeCalls.barTheme.push(val); },
+    };
+    window.Capacitor = {
+      isNativePlatform() { return true; },
+      Plugins: {
+        SystemBars: {
+          setStyle(opts) { window.__nativeCalls.barStyle.push(opts); return Promise.resolve(); },
+        },
+        LocalNotifications: {
+          checkPermissions() { return Promise.resolve({ display: 'granted' }); },
+          requestPermissions() { return Promise.resolve({ display: 'granted' }); },
+          schedule(opts) { window.__nativeCalls.scheduled.push(opts); return Promise.resolve(); },
+          cancel(opts) { window.__nativeCalls.cancelled.push(opts); return Promise.resolve(); },
+        },
+      },
+    };
+  });
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => window.__nativeCalls.readyCount)).toBeGreaterThanOrEqual(1);
+  await page.evaluate(() => window.__calmClockOnSplashExit());
+
+  await page.locator('#themeToggle').click();
+  await page.locator('#statsToggle').click();
+  await expect(page.locator('#notifPrefRow')).toBeVisible();
+  await page.locator('#notifToggleBtn').click();
+  await expect(page.locator('#notifToggleBtn')).toHaveAttribute('aria-checked', 'true');
+  expect(await page.evaluate(() => window.__calmClockHandleBack())).toBe(true);
+
+  await page.locator('#primaryBtn').click();
+  await page.waitForTimeout(50);
+  await page.locator('#primaryBtn').click();
+  await page.waitForTimeout(50);
+
+  const calls = await page.evaluate(() => window.__nativeCalls);
+  expect(calls.readyCount).toBeGreaterThanOrEqual(1);
+  expect(calls.barTheme).toContain(true);
+  expect(calls.barStyle).toContainEqual({ style: 'DARK' });
+  expect(calls.keepScreenOn).toEqual([true, false]);
+  expect(calls.scheduled.length).toBe(1);
+  expect(calls.scheduled[0].notifications[0].id).toBe(1001);
+  expect(calls.scheduled[0].notifications[0].schedule.allowWhileIdle).toBe(true);
+  expect(calls.scheduled[0].notifications[0].smallIcon).toBe('ic_stat_calmclock');
+  expect(calls.cancelled.length).toBeGreaterThanOrEqual(2);
+});

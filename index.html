@@ -10,6 +10,7 @@
   <!-- Web App Manifest & Mobile Web App Capabilities -->
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#fdfdfb" id="metaThemeColor">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="CalmClock">
@@ -26,6 +27,7 @@
       /* Light theme (default sanctuary) */
       --bg-gradient: radial-gradient(ellipse at 50% 30%, #fdfdfb 0%, #f7f6f0 55%, #edece4 100%);
       --surface-glass: rgba(255, 255, 255, 0.6);
+      --modal-glass: rgba(252, 250, 246, 0.92);
       --surface-border: rgba(122, 171, 138, 0.2);
       --surface-shadow: 0 8px 32px -10px rgba(60, 80, 70, 0.06), 0 0 1px rgba(0,0,0,0.06);
 
@@ -69,30 +71,39 @@
       --tick-major: rgba(85, 142, 155, 0.3);
     }
 
-    /* Dark theme */
+    /* Luxury Obsidian Noir Dark Theme */
     body.theme-dark {
-      --bg-gradient: radial-gradient(ellipse at 50% 30%, #161c18 0%, #0f1412 60%, #0a0d0b 100%);
-      --surface-glass: rgba(22, 30, 26, 0.75);
-      --surface-border: rgba(111, 159, 128, 0.18);
-      --text-primary: #dde6df;
-      --text-secondary: #7d9487;
-      --text-tertiary: #4e5f55;
-      --accent: #7fb89e;
-      --accent-tint: rgba(127, 184, 158, 0.15);
-      --accent-glow: rgba(127, 184, 158, 0.22);
-      --ring-track: rgba(255, 255, 255, 0.05);
-      --tick-color: rgba(255, 255, 255, 0.07);
-      --tick-major: rgba(127, 184, 158, 0.4);
-      --surface-shadow: 0 8px 32px -10px rgba(0, 0, 0, 0.5);
+      --bg-gradient: radial-gradient(ellipse at 50% 25%, #0e1612 0%, #080d0a 55%, #030504 100%);
+      --surface-glass: rgba(16, 24, 19, 0.88);
+      --modal-glass: rgba(16, 24, 19, 0.92);
+      --surface-border: rgba(52, 211, 153, 0.22);
+      --surface-shadow: 0 16px 48px -12px rgba(0, 0, 0, 0.75), 0 0 1px rgba(52, 211, 153, 0.15);
+
+      --text-primary: #f2f7f4;
+      --text-secondary: #92a79b;
+      --text-tertiary: #506457;
+
+      --accent: #34d399;
+      --accent-tint: rgba(52, 211, 153, 0.15);
+      --accent-glow: rgba(52, 211, 153, 0.32);
+      --ring-track: rgba(255, 255, 255, 0.08);
+
+      --tick-color: rgba(255, 255, 255, 0.09);
+      --tick-major: rgba(52, 211, 153, 0.6);
     }
 
     body.theme-dark.mode-breathing {
-      --bg-gradient: radial-gradient(ellipse at 50% 35%, #111e23 0%, #0c161a 60%, #080f12 100%);
-      --accent: #62a8b8;
-      --accent-tint: rgba(98, 168, 184, 0.16);
-      --accent-glow: rgba(98, 168, 184, 0.28);
-      --text-secondary: #6e99a5;
-      --surface-border: rgba(98, 168, 184, 0.22);
+      --bg-gradient: radial-gradient(ellipse at 50% 25%, #0b171c 0%, #060e13 55%, #020508 100%);
+      --surface-glass: rgba(12, 24, 30, 0.88);
+      --surface-border: rgba(56, 189, 248, 0.25);
+      --text-primary: #ecf8fc;
+      --text-secondary: #82a8b5;
+      --text-tertiary: #476672;
+      --accent: #38bdf8;
+      --accent-tint: rgba(56, 189, 248, 0.15);
+      --accent-glow: rgba(56, 189, 248, 0.32);
+      --ring-track: rgba(255, 255, 255, 0.08);
+      --tick-major: rgba(56, 189, 248, 0.6);
     }
 
     /* ============================================================
@@ -108,6 +119,8 @@
     html {
       height: 100%;
       width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
       text-size-adjust: 100%;
@@ -127,10 +140,10 @@
       font-family: var(--font-ui);
       
       /* Safe-area insets for notched devices & home indicator */
-      padding-top: max(1.25rem, env(safe-area-inset-top));
-      padding-bottom: max(1rem, env(safe-area-inset-bottom));
-      padding-left: max(1rem, env(safe-area-inset-left));
-      padding-right: max(1rem, env(safe-area-inset-right));
+      padding-top: max(1.25rem, env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
+      padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+      padding-left: max(1rem, env(safe-area-inset-left, 0px), var(--safe-area-inset-left, 0px));
+      padding-right: max(1rem, env(safe-area-inset-right, 0px), var(--safe-area-inset-right, 0px));
 
       transition: background var(--transition-mode), color var(--transition-mode);
       user-select: none;
@@ -152,26 +165,28 @@
       clip: rect(0, 0, 0, 0) !important;
       white-space: nowrap !important;
       border: 0 !important;
+      font-family: var(--font-mono);
     }
 
     /* ============================================================
-       AMBIENT GLOW
+       AMBIENT GLOW (Hardware Composited, Zero-Jank on 60/90/120Hz)
        ============================================================ */
     .ambient-glow {
       position: fixed;
       top: 50%;
       left: 50%;
-      transform: translate(-50%, -50%);
-      width: min(500px, 80vw);
-      height: min(500px, 80vw);
+      transform: translate3d(-50%, -50%, 0);
+      width: min(500px, 82vw);
+      height: min(500px, 82vw);
       border-radius: 50%;
-      background: radial-gradient(circle, var(--accent-glow) 0%, transparent 65%);
-      filter: blur(60px);
+      background: radial-gradient(circle, var(--accent-glow) 0%, rgba(52, 211, 153, 0.08) 35%, transparent 70%);
       pointer-events: none;
       z-index: 0;
-      opacity: 0.4;
-      transition: background var(--transition-mode), opacity 1s ease;
-      will-change: opacity;
+      opacity: 0.35;
+      transition: background var(--transition-mode), opacity 0.8s ease;
+      will-change: opacity, transform;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
     }
 
     /* ============================================================
@@ -210,25 +225,20 @@
     }
 
     .brand-symbol {
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      border: 1.5px solid var(--accent);
-      position: relative;
-      transition: border-color var(--transition-mode);
+      width: 20px;
+      height: 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      flex-shrink: 0;
+      transition: color var(--transition-mode);
     }
 
-    .brand-symbol::after {
-      content: '';
-      position: absolute;
-      width: 4px;
-      height: 4px;
-      background: var(--accent);
-      border-radius: 50%;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      transition: background var(--transition-mode);
+    .brand-symbol svg {
+      width: 100%;
+      height: 100%;
+      display: block;
     }
 
     .brand h1 {
@@ -242,7 +252,24 @@
     .top-actions {
       display: flex;
       align-items: center;
-      gap: 0.45rem;
+      gap: 0.38rem;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 480px) {
+      .top-bar {
+        gap: 0.25rem;
+      }
+      .brand h1 {
+        font-size: 1.2rem;
+      }
+      .top-actions {
+        gap: 0.3rem;
+      }
+      .icon-btn {
+        width: 40px;
+        height: 40px;
+      }
     }
 
     .icon-btn {
@@ -326,15 +353,18 @@
       box-shadow: var(--focus-ring);
     }
 
-    /* Focus Mode UI Visibility */
+    /* Focus Mode & Breathing UI Visibility */
     body.focus-mode .brand,
     body.focus-mode .duration-dock-wrap,
     body.focus-mode footer,
-    body.focus-mode .intention-wrap,
-    body.focus-mode .top-bar {
+    body.focus-mode .intention-slot,
+    body.focus-mode .sound-chip,
+    body.focus-mode .top-bar,
+    body.mode-breathing .sound-chip {
       opacity: 0;
+      visibility: hidden;
       pointer-events: none;
-      transition: opacity 0.3s ease;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
     }
 
     body.focus-mode .timer-stage {
@@ -349,7 +379,8 @@
       width: 100%;
       display: flex;
       justify-content: center;
-      margin-bottom: 0.4rem;
+      margin-bottom: 0.35rem;
+      padding: 0 0.25rem;
       transition: opacity 0.35s ease, transform 0.35s ease;
     }
 
@@ -362,19 +393,22 @@
     .duration-dock {
       display: flex;
       align-items: center;
-      gap: 0.3rem;
-      padding: 0.3rem 0.4rem;
+      justify-content: center;
+      gap: 0.2rem;
+      padding: 0.25rem 0.35rem;
       max-width: 100%;
       background: var(--surface-glass);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--surface-border);
       border-radius: 9999px;
       box-shadow: var(--surface-shadow);
+      scrollbar-width: none;
       overflow-x: auto;
       overscroll-behavior-x: contain;
       -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
+      transform: translateZ(0);
+      will-change: transform;
     }
 
     .duration-dock::-webkit-scrollbar {
@@ -386,17 +420,18 @@
       border: none;
       color: var(--text-secondary);
       font-family: var(--font-ui);
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 500;
-      min-height: 38px;
-      padding: 0.45rem 0.95rem;
+      min-height: 34px;
+      padding: 0.35rem 0.65rem;
       border-radius: 9999px;
       cursor: pointer;
       touch-action: manipulation;
-      transition: color 0.2s ease, background 0.25s ease, box-shadow 0.25s ease, transform 0.15s ease;
+      transition: color 0.18s ease, background 0.22s ease, box-shadow 0.22s ease, transform 0.15s ease;
       outline: none;
       white-space: nowrap;
       flex-shrink: 0;
+      transform: translateZ(0);
     }
 
     @media (hover: hover) and (pointer: fine) {
@@ -455,13 +490,22 @@
     }
 
     /* ============================================================
-       FOCUS INTENTION INPUT
+       FOCUS INTENTION INPUT & ACTIVE DISPLAY
        ============================================================ */
-    .intention-wrap {
-      margin-bottom: 0.25rem;
+    .intention-slot {
+      position: relative;
       width: 100%;
-      max-width: 290px;
-      transition: opacity 0.35s ease, transform 0.35s ease;
+      max-width: 300px;
+      min-height: 2.3rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 0.2rem;
+    }
+
+    .intention-wrap {
+      width: 100%;
+      transition: opacity 0.3s ease, transform 0.3s ease;
     }
 
     .intention-wrap.hidden {
@@ -499,17 +543,19 @@
     }
 
     .intention-display {
-      font-family: var(--font-ui);
-      font-size: 0.8rem;
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 1.08rem;
       font-weight: 400;
       color: var(--text-secondary);
-      letter-spacing: 0.03em;
+      letter-spacing: 0.02em;
       text-align: center;
       opacity: 0;
+      pointer-events: none;
+      position: absolute;
       transition: opacity 0.35s ease;
-      margin-top: 0.25rem;
-      min-height: 1.1rem;
-      max-width: 280px;
+      max-width: 100%;
+      padding: 0 0.5rem;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -517,46 +563,156 @@
 
     .intention-display.visible {
       opacity: 1;
+      position: relative;
     }
 
     /* ============================================================
-       TIMER STAGE (Responsive Hero)
+       TIMER STAGE (Responsive Hero — CalmClock 3D Living Hourglass)
        ============================================================ */
     .timer-stage {
       position: relative;
-      width: min(290px, 78vw);
-      height: min(290px, 78vw);
+      width: min(340px, 86vw);
+      height: min(380px, 49dvh);
+      min-height: 290px;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin: 0.25rem 0;
+      margin: 0.15rem auto;
       transition: transform 0.5s var(--ease-out);
       flex-shrink: 0;
+      touch-action: none;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
-    /* Concentric decorative rings */
-    .aura-ring {
+    .pill-toggle {
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+    }
+    .pill-toggle:not(.active) {
+      background: transparent !important;
+      border-color: rgba(120, 150, 130, 0.35) !important;
+      color: var(--text-secondary) !important;
+    }
+
+    /* Living 3D Sculptural Hourglass Canvas */
+    .hourglass-canvas {
       position: absolute;
-      border-radius: 50%;
-      border: 1px solid var(--surface-border);
-      pointer-events: none;
-      transition: opacity var(--transition-mode), border-color var(--transition-mode);
-    }
-
-    .aura-ring.outer {
+      top: 45%;
+      left: 50%;
+      transform: translate3d(-50%, -50%, 0);
       width: 100%;
       height: 100%;
-      opacity: 0.35;
+      max-width: 330px;
+      max-height: 330px;
+      pointer-events: none;
+      z-index: 1;
+      transition: opacity 0.42s ease, transform 0.5s var(--ease-spring);
+      will-change: transform, opacity;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
     }
 
-    .aura-ring.middle {
-      width: 88%;
-      height: 88%;
-      opacity: 0.5;
+    body.mode-breathing .hourglass-canvas {
+      opacity: 0;
+      transform: translate3d(-50%, -50%, 0) scale(0.92);
+      pointer-events: none;
     }
+
+    /* Guided Breathing Luminous Bloom Rings */
+    .bloom-container {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+
+    body.mode-breathing .bloom-container {
+      opacity: 1;
+    }
+
+    .bloom-layer {
+      position: absolute;
+      border-radius: 50%;
+      transform: scale(0.45);
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    .bloom-layer.l1 {
+      width: 268px;
+      height: 268px;
+      background: radial-gradient(circle, rgba(85, 142, 155, 0.14) 0%, rgba(85, 142, 155, 0.04) 60%, transparent 72%);
+      border: 1px solid rgba(85, 142, 155, 0.22);
+    }
+
+    .bloom-layer.l2 {
+      width: 204px;
+      height: 204px;
+      background: radial-gradient(circle, rgba(85, 142, 155, 0.22) 0%, rgba(85, 142, 155, 0.08) 65%, transparent 75%);
+      border: 1px solid rgba(85, 142, 155, 0.28);
+    }
+
+    .bloom-layer.l3 {
+      width: 140px;
+      height: 140px;
+      background: radial-gradient(circle, rgba(85, 142, 155, 0.3) 0%, rgba(85, 142, 155, 0.1) 70%, transparent 100%);
+      box-shadow: 0 0 36px -6px var(--accent-glow);
+    }
+
+    body.theme-dark .bloom-layer.l1 {
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.16) 0%, rgba(56, 189, 248, 0.04) 60%, transparent 74%);
+      border-color: rgba(56, 189, 248, 0.26);
+    }
+
+    body.theme-dark .bloom-layer.l2 {
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.22) 0%, rgba(56, 189, 248, 0.07) 65%, transparent 75%);
+      border-color: rgba(56, 189, 248, 0.34);
+    }
+
+    body.theme-dark .bloom-layer.l3 {
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.28) 0%, rgba(56, 189, 248, 0.09) 70%, transparent 100%);
+    }
+
+    /* Phase 1: 4s Inhale -> Luminous expansion */
+    .bloom-container.inhale .bloom-layer.l1,
+    .bloom-container.inhale .bloom-layer.l2,
+    .bloom-container.inhale .bloom-layer.l3 {
+      transition: transform 3.95s cubic-bezier(0.22, 0.85, 0.36, 1), opacity 3.2s ease-out;
+      opacity: 1;
+    }
+    .bloom-container.inhale .bloom-layer.l1 { transform: scale(1.06); }
+    .bloom-container.inhale .bloom-layer.l2 { transform: scale(1.02); }
+    .bloom-container.inhale .bloom-layer.l3 { transform: scale(0.98); }
+
+    /* Phase 2: 4s Hold -> Radiant stillness shimmer */
+    .bloom-container.hold .bloom-layer.l1,
+    .bloom-container.hold .bloom-layer.l2,
+    .bloom-container.hold .bloom-layer.l3 {
+      transition: transform 3.95s ease-in-out, opacity 2s ease-in-out;
+      opacity: 0.92;
+    }
+    .bloom-container.hold .bloom-layer.l1 { transform: scale(1.1); }
+    .bloom-container.hold .bloom-layer.l2 { transform: scale(1.05); }
+    .bloom-container.hold .bloom-layer.l3 { transform: scale(1.01); }
+
+    /* Phase 3: 4s Exhale -> Gentle inward release */
+    .bloom-container.exhale .bloom-layer.l1,
+    .bloom-container.exhale .bloom-layer.l2,
+    .bloom-container.exhale .bloom-layer.l3 {
+      transition: transform 3.95s cubic-bezier(0.38, 0.08, 0.22, 1), opacity 3.8s ease-in-out;
+      opacity: 0.45;
+    }
+    .bloom-container.exhale .bloom-layer.l1 { transform: scale(0.46); }
+    .bloom-container.exhale .bloom-layer.l2 { transform: scale(0.44); }
+    .bloom-container.exhale .bloom-layer.l3 { transform: scale(0.42); }
 
     /* Hide geometric elements during breathing */
-    body.mode-breathing .aura-ring,
     body.mode-breathing .dial-ticks-group {
       opacity: 0 !important;
       transition: opacity 0.8s ease;
@@ -572,6 +728,7 @@
       transform: rotate(-90deg);
       overflow: visible;
       pointer-events: none;
+      opacity: 0;
     }
 
     .dial-track {
@@ -589,7 +746,6 @@
       stroke-dasharray: var(--ring-circumference);
       stroke-dashoffset: 0;
       transition: stroke var(--transition-mode);
-      /* Driven smoothly via rAF */
     }
 
     .dial-ticks-group line {
@@ -604,118 +760,35 @@
     }
 
     /* ============================================================
-       BIO-BLOOM (Breathing Orb)
+       CENTER POD (Display, Breath Text, Countdowns)
        ============================================================ */
-    .bloom-container {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      width: 65%;
-      height: 65%;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 1s ease;
-      z-index: 1;
-    }
-
-    body.mode-breathing .bloom-container {
-      opacity: 1;
-    }
-
-    .bloom-layer {
+    .center-pod {
       position: absolute;
       top: 0;
       left: 0;
       width: 100%;
       height: 100%;
-      border-radius: 50%;
-      will-change: transform;
-    }
-
-    .bloom-layer.l1 {
-      background: radial-gradient(circle, var(--accent-glow) 0%, rgba(85, 142, 155, 0.04) 70%, transparent 100%);
-      transform: scale(0.6);
-    }
-
-    .bloom-layer.l2 {
-      border: 1px solid var(--accent-tint);
-      background: transparent;
-      transform: scale(0.45);
-    }
-
-    .bloom-layer.l3 {
-      background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, var(--accent-tint) 50%, transparent 100%);
-      transform: scale(0.3);
-      filter: blur(4px);
-    }
-
-    /* Bloom phase classes with smooth organic timing */
-    .bloom-container.inhale .bloom-layer.l1 {
-      transition: transform 4s cubic-bezier(0.33, 1, 0.68, 1);
-      transform: scale(1.42);
-    }
-    .bloom-container.inhale .bloom-layer.l2 {
-      transition: transform 4s cubic-bezier(0.33, 1, 0.68, 1);
-      transform: scale(1.18);
-    }
-    .bloom-container.inhale .bloom-layer.l3 {
-      transition: transform 4s cubic-bezier(0.33, 1, 0.68, 1);
-      transform: scale(0.88);
-    }
-
-    .bloom-container.hold .bloom-layer.l1 {
-      transition: transform 0.4s ease;
-      transform: scale(1.42);
-    }
-    .bloom-container.hold .bloom-layer.l2 {
-      transition: transform 0.4s ease;
-      transform: scale(1.18);
-    }
-    .bloom-container.hold .bloom-layer.l3 {
-      transition: transform 0.4s ease;
-      transform: scale(0.88);
-    }
-
-    .bloom-container.exhale .bloom-layer.l1 {
-      transition: transform 4s cubic-bezier(0.4, 0, 0.2, 1);
-      transform: scale(0.6);
-    }
-    .bloom-container.exhale .bloom-layer.l2 {
-      transition: transform 4s cubic-bezier(0.4, 0, 0.2, 1);
-      transform: scale(0.45);
-    }
-    .bloom-container.exhale .bloom-layer.l3 {
-      transition: transform 4s cubic-bezier(0.4, 0, 0.2, 1);
-      transform: scale(0.3);
-    }
-
-    /* ============================================================
-       CENTER POD (Display, Breath Text, Countdowns)
-       ============================================================ */
-    .center-pod {
-      position: relative;
       z-index: 3;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 0.5rem;
+      pointer-events: none;
     }
 
     .state-label {
+      position: absolute;
+      top: 0.15rem;
+      left: 50%;
+      transform: translateX(-50%);
       font-family: var(--font-ui);
       font-size: 0.72rem;
       letter-spacing: 0.16em;
       text-transform: uppercase;
       font-weight: 600;
       color: var(--text-secondary);
-      margin-bottom: 0.3rem;
+      margin: 0;
       transition: color var(--transition-mode);
       display: flex;
       align-items: center;
       gap: 0.4rem;
+      white-space: nowrap;
     }
 
     .state-dot {
@@ -738,22 +811,36 @@
 
     /* Hero time display */
     .hero-time {
+      position: absolute;
+      bottom: 0.15rem;
+      left: 50%;
+      transform: translateX(-50%);
       font-family: var(--font-display);
-      font-size: clamp(4.2rem, 15vw, 6.4rem);
+      font-size: clamp(2.6rem, 9vw, 3.4rem);
       font-weight: 300;
       font-variant-numeric: tabular-nums;
       font-feature-settings: 'tnum' 1, 'lnum' 1;
-      line-height: 0.95;
-      letter-spacing: -0.03em;
+      line-height: 1;
+      letter-spacing: -0.02em;
       color: var(--text-primary);
       transition: opacity 0.4s ease;
       white-space: nowrap;
+      margin: 0;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    body.theme-dark .hero-time {
+      text-shadow: 0 2px 14px rgba(52, 211, 153, 0.22);
     }
 
     /* Breathing hero text */
     .breath-text {
+      position: absolute;
+      top: 44%;
+      left: 50%;
+      transform: translate(-50%, -50%);
       font-family: var(--font-display);
-      font-size: clamp(2rem, 7vw, 2.8rem);
+      font-size: clamp(2.1rem, 7.2vw, 2.9rem);
       font-weight: 300;
       font-style: italic;
       line-height: 1.1;
@@ -761,6 +848,7 @@
       display: none;
       transition: opacity 0.4s ease;
       white-space: nowrap;
+      margin: 0;
     }
 
     body.mode-breathing .hero-time {
@@ -773,11 +861,15 @@
 
     /* Breathing countdown number */
     .breath-countdown {
+      position: absolute;
+      top: 56%;
+      left: 50%;
+      transform: translate(-50%, -50%);
       font-family: var(--font-display);
-      font-size: 1.8rem;
+      font-size: 1.95rem;
       font-weight: 300;
       color: var(--text-secondary);
-      margin-top: 0.2rem;
+      margin: 0;
       min-height: 2.2rem;
       display: none;
       transition: opacity 0.3s ease;
@@ -789,12 +881,17 @@
 
     /* Cycle pills */
     .cycle-pills {
+      position: absolute;
+      bottom: 0.65rem;
+      left: 50%;
+      transform: translateX(-50%);
       display: flex;
       align-items: center;
       gap: 0.35rem;
-      margin-top: 0.6rem;
+      margin: 0;
       opacity: 0;
       transition: opacity 0.4s ease;
+      white-space: nowrap;
     }
 
     body.mode-breathing .cycle-pills {
@@ -979,20 +1076,26 @@
     }
 
     /* ============================================================
-       FOOTER
+       FOOTER (Desktop Only — Hidden on Android/Mobile)
        ============================================================ */
-    footer {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.75rem;
-      margin-top: 0.5rem;
-      font-size: 0.72rem;
-      color: var(--text-tertiary);
-      transition: opacity 0.4s ease;
-      flex-wrap: wrap;
-      text-align: center;
+    footer#appFooter {
+      display: none !important;
+    }
+
+    @media (min-width: 900px) and (pointer: fine) {
+      footer#appFooter {
+        width: 100%;
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        margin-top: 0.5rem;
+        font-size: 0.72rem;
+        color: var(--text-tertiary);
+        transition: opacity 0.4s ease;
+        flex-wrap: wrap;
+        text-align: center;
+      }
     }
 
     .kbd {
@@ -1008,42 +1111,76 @@
     /* ============================================================
        RESPONSIVE BREAKPOINTS (Mobile -> Tablet -> Desktop)
        ============================================================ */
+    /* Mobile Portrait Enhancements */
+    @media (max-width: 480px) {
+      .top-bar {
+        padding: 0 0.15rem;
+      }
+      .duration-dock-wrap {
+        padding: 0 0.15rem;
+      }
+      .duration-dock {
+        gap: 0.1rem;
+        padding: 0.22rem 0.28rem;
+        width: 100%;
+        max-width: 375px;
+        justify-content: space-around;
+      }
+      .dock-btn {
+        padding: 0.3rem 0.44rem;
+        font-size: 0.78rem;
+        min-height: 32px;
+      }
+    }
+
     /* Tablet */
     @media (min-width: 480px) {
       .timer-stage {
-        width: 340px;
-        height: 340px;
+        width: 360px;
+        height: min(410px, 50dvh);
+      }
+      .hourglass-canvas {
+        max-width: 380px;
+        max-height: 380px;
       }
       .hero-time {
-        font-size: 5.4rem;
+        font-size: 3.4rem;
       }
     }
 
     /* Desktop */
     @media (min-width: 768px) {
       .timer-stage {
-        width: 380px;
-        height: 380px;
+        width: 390px;
+        height: min(440px, 50dvh);
+      }
+      .hourglass-canvas {
+        max-width: 410px;
+        max-height: 410px;
       }
       .hero-time {
-        font-size: 6.2rem;
+        font-size: 3.6rem;
       }
       .breath-text {
         font-size: 2.8rem;
       }
       .app-shell {
-        gap: 0.75rem;
+        gap: 0.65rem;
       }
     }
 
     /* Large Desktop */
     @media (min-width: 1200px) {
       .timer-stage {
-        width: 400px;
-        height: 400px;
+        width: 410px;
+        height: min(450px, 52dvh);
+      }
+      .hourglass-canvas {
+        max-width: 430px;
+        max-height: 430px;
       }
       .hero-time {
-        font-size: 6.5rem;
+        font-size: 3.8rem;
       }
     }
 
@@ -1064,12 +1201,16 @@
         font-size: 1.15rem;
       }
       .timer-stage {
-        width: min(200px, 45vh);
-        height: min(200px, 45vh);
+        width: min(220px, 48vh);
+        height: min(220px, 48vh);
         margin: 0;
       }
+      .hourglass-canvas {
+        max-width: 220px;
+        max-height: 220px;
+      }
       .hero-time {
-        font-size: 3.2rem;
+        font-size: 2.2rem;
       }
       .breath-text {
         font-size: 1.8rem;
@@ -1087,27 +1228,27 @@
         padding: 0.45rem 1.4rem;
         font-size: 0.85rem;
       }
-      footer {
-        display: none;
+      footer#appFooter {
+        display: none !important;
       }
     }
 
     /* ============================================================
-       STATS PANEL OVERLAY
+       STATS PANEL OVERLAY (Luxury Zen Dashboard)
        ============================================================ */
     .stats-overlay {
       position: fixed;
       inset: 0;
       z-index: 100;
-      background: rgba(0, 0, 0, 0.32);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 1rem;
       opacity: 0;
-      transition: opacity 0.25s ease;
+      transition: opacity 0.25s var(--ease-spring);
       pointer-events: none;
     }
 
@@ -1121,24 +1262,25 @@
     }
 
     .stats-panel {
-      background: var(--surface-glass);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
+      background: var(--modal-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border: 1px solid var(--surface-border);
-      border-radius: 20px;
-      box-shadow: var(--surface-shadow);
+      border-radius: 24px;
+      box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.45), 0 0 1px rgba(52, 211, 153, 0.15);
       width: 100%;
-      max-width: 320px;
+      max-width: 360px;
       padding: 1.5rem;
       display: flex;
       flex-direction: column;
-      gap: 1.25rem;
-      transform: translateY(8px);
-      transition: transform 0.25s var(--ease-out);
+      gap: 1.1rem;
+      transform: translate3d(0, 16px, 0) scale(0.98);
+      transition: transform 0.28s var(--ease-spring);
+      will-change: transform, opacity;
     }
 
     .stats-overlay.visible .stats-panel {
-      transform: translateY(0);
+      transform: translate3d(0, 0, 0) scale(1);
     }
 
     .stats-header {
@@ -1149,33 +1291,35 @@
 
     .stats-title {
       font-family: var(--font-display);
-      font-size: 1.6rem;
-      font-weight: 400;
+      font-size: 1.65rem;
+      font-weight: 500;
       color: var(--text-primary);
+      letter-spacing: -0.01em;
     }
 
     .stats-grid[hidden] { display: none; }
-    .stats-footer a { color: inherit; font-size: 0.8rem; }
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 0.75rem;
+      gap: 0.65rem;
     }
 
     .stat-card {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 0.2rem;
-      padding: 0.75rem 0.5rem;
+      gap: 0.25rem;
+      padding: 0.85rem 0.5rem;
       background: var(--accent-tint);
-      border-radius: 12px;
+      border: 1px solid var(--surface-border);
+      border-radius: 14px;
+      transition: transform 0.2s var(--ease-spring);
     }
 
     .stat-value {
       font-family: var(--font-display);
-      font-size: 1.8rem;
-      font-weight: 300;
+      font-size: 1.85rem;
+      font-weight: 400;
       color: var(--text-primary);
       line-height: 1;
     }
@@ -1183,27 +1327,153 @@
     .stat-label {
       font-size: 0.68rem;
       color: var(--text-secondary);
-      letter-spacing: 0.04em;
+      letter-spacing: 0.03em;
       text-align: center;
     }
 
     .stats-empty {
       text-align: center;
-      padding: 1rem 0;
+      padding: 0.5rem 0;
+    }
+
+    .stats-empty[hidden] {
+      display: none;
+    }
+
+    .stats-empty-zen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.5rem 0;
+      text-align: center;
+    }
+
+    .stats-zen-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--accent-tint);
+      border: 1.5px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      box-shadow: 0 4px 16px -4px var(--accent-glow);
+    }
+
+    .stats-empty-title {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .stats-empty-desc {
+      font-size: 0.82rem;
       color: var(--text-secondary);
-      font-size: 0.9rem;
-      line-height: 1.5;
+      line-height: 1.45;
+      max-width: 290px;
     }
 
     .stats-empty-sub {
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       color: var(--text-tertiary);
-      margin-top: 0.4rem;
+    }
+
+    .stats-actions-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-top: 0.2rem;
+      padding-top: 0.65rem;
+      border-top: 1px solid var(--surface-border);
+    }
+
+    .stats-privacy-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      text-decoration: none;
+      padding: 0.35rem 0.65rem;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--surface-border);
+      transition: all 0.2s ease;
+    }
+
+    .stats-privacy-pill:hover {
+      color: var(--text-primary);
+      border-color: var(--accent);
     }
 
     .stats-footer {
       display: flex;
       justify-content: center;
+    }
+
+    /* Shared Preference Rows & Pill Switches */
+    .pref-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.6rem 0.85rem;
+      background: rgba(52, 211, 153, 0.06);
+      border-radius: 12px;
+      border: 1px solid rgba(52, 211, 153, 0.14);
+      margin: 0.5rem 0 0.25rem;
+      text-align: left;
+    }
+
+    .pref-row[hidden] {
+      display: none;
+    }
+
+    .pref-title {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .pref-desc {
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+    }
+
+    .pill-toggle {
+      padding: 0.28rem 0.72rem;
+      font-size: 0.75rem;
+      border-radius: 999px;
+      border: 1px solid var(--surface-border);
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-weight: 600;
+      flex-shrink: 0;
+      touch-action: manipulation;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .pill-toggle:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+    }
+
+    .pill-toggle.active {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    body.theme-dark .pill-toggle.active {
+      color: #0e1410;
     }
 
     /* ============================================================
@@ -1236,6 +1506,285 @@
         display: none;
       }
     }
+
+    /* ============================================================
+       PREMIUM MOTION GRAPHICS & SOUNDSCAPES
+       ============================================================ */
+
+    /* Fluid Spring Easing & Motion Variables */
+    :root {
+      --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --ease-gentle: cubic-bezier(0.25, 0.1, 0.25, 1);
+    }
+
+    /* Subtle breathing ambient glow animation during focus (Hardware Composited) */
+    @keyframes ambientBreath {
+      0%, 100% {
+        transform: translate3d(-50%, -50%, 0) scale(1);
+        opacity: 0.32;
+      }
+      50% {
+        transform: translate3d(-50%, -50%, 0) scale(1.08);
+        opacity: 0.52;
+      }
+    }
+
+    body[data-state="RUNNING"] .ambient-glow {
+      animation: ambientBreath 6s ease-in-out infinite;
+    }
+
+    @keyframes calmUiEnter {
+      0% {
+        opacity: 0.01;
+        transform: translate3d(0, 14px, 0) scale(0.985);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    body.launch-bloom .top-bar {
+      animation: calmUiEnter 0.64s var(--ease-spring) both;
+    }
+
+    body.launch-bloom .duration-dock-wrap {
+      animation: calmUiEnter 0.68s var(--ease-spring) 0.06s both;
+    }
+
+    body.launch-bloom #soundChip {
+      animation: calmUiEnter 0.68s var(--ease-spring) 0.1s both;
+    }
+
+    body.launch-bloom .intention-slot {
+      animation: calmUiEnter 0.68s var(--ease-spring) 0.14s both;
+    }
+
+    body.launch-bloom .timer-stage {
+      animation: calmUiEnter 0.78s var(--ease-spring) 0.04s both;
+    }
+
+    body.launch-bloom .controls-area {
+      animation: calmUiEnter 0.72s var(--ease-spring) 0.16s both;
+    }
+
+    /* Spring-action micro-interactions for interactive elements */
+    .btn, .icon-btn, .dock-btn {
+      transition: transform 0.2s var(--ease-spring),
+                  background 0.25s ease,
+                  border-color 0.25s ease,
+                  box-shadow 0.25s ease,
+                  color 0.2s ease !important;
+    }
+
+    .btn:active, .icon-btn:active, .dock-btn:active {
+      transform: scale(0.93) !important;
+    }
+
+    /* Audio Equalizer Animated Waveform */
+    .audio-equalizer {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2.5px;
+      height: 14px;
+      width: 14px;
+    }
+
+    .audio-bar {
+      width: 2.5px;
+      background: var(--accent);
+      border-radius: 1px;
+      height: 3px;
+      transition: height 0.2s ease, background var(--transition-mode);
+    }
+
+    .audio-active .audio-bar:nth-child(1) { animation: barHop1 0.8s ease-in-out infinite alternate; }
+    .audio-active .audio-bar:nth-child(2) { animation: barHop2 0.65s ease-in-out infinite alternate 0.18s; }
+    .audio-active .audio-bar:nth-child(3) { animation: barHop3 0.75s ease-in-out infinite alternate 0.35s; }
+
+    @keyframes barHop1 { 0% { height: 3px; } 100% { height: 13px; } }
+    @keyframes barHop2 { 0% { height: 4px; } 100% { height: 11px; } }
+    @keyframes barHop3 { 0% { height: 2px; } 100% { height: 14px; } }
+
+    /* Active Sound Chip indicator below dock */
+    .sound-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.25rem 0.8rem;
+      background: var(--surface-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--surface-border);
+      border-radius: 9999px;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      margin-top: -0.1rem;
+      margin-bottom: 0.25rem;
+      transition: all 0.2s var(--ease-spring);
+    }
+
+    .sound-chip:hover {
+      border-color: var(--accent);
+      color: var(--text-primary);
+      transform: translateY(-1px);
+    }
+
+    /* Modal Overlays & Glass Cards (Hardware Composited) */
+    .modal-sheet-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      opacity: 0;
+      transition: opacity 0.25s var(--ease-spring);
+      pointer-events: none;
+    }
+
+    .modal-sheet-overlay.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-sheet-overlay[hidden] {
+      display: none;
+    }
+
+    .modal-sheet-card {
+      background: var(--modal-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--surface-border);
+      border-radius: 24px;
+      box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.45), 0 0 1px rgba(52, 211, 153, 0.15);
+      width: 100%;
+      max-width: 380px;
+      max-height: 90vh;
+      overflow-y: auto;
+      overscroll-behavior-y: contain;
+      padding: 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      transform: translate3d(0, 16px, 0) scale(0.98);
+      transition: transform 0.28s var(--ease-spring);
+      will-change: transform, opacity;
+    }
+
+    .modal-sheet-overlay.visible .modal-sheet-card {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-family: var(--font-display);
+      font-size: 1.65rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      letter-spacing: -0.01em;
+    }
+
+    /* Sound Selection Grid */
+    .sound-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.6rem;
+    }
+
+    .sound-card {
+      background: var(--accent-tint);
+      border: 1.5px solid transparent;
+      border-radius: 14px;
+      padding: 0.85rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.3rem;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s var(--ease-spring);
+      outline: none;
+    }
+
+    .sound-card:hover {
+      background: rgba(111, 159, 128, 0.18);
+      transform: translateY(-1px);
+    }
+
+    .sound-card.active {
+      border-color: var(--accent);
+      background: rgba(111, 159, 128, 0.22);
+      box-shadow: 0 4px 14px -3px var(--accent-glow);
+    }
+
+    .sound-card-name {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .sound-card-desc {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      line-height: 1.25;
+    }
+
+    .sound-volume-slider {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .sound-footer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-top: 0.45rem;
+      border-top: 1px solid var(--surface-border);
+    }
+
+    /* Subtle Toast Notification */
+    .toast-pill {
+      position: fixed;
+      bottom: max(1.5rem, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--surface-glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--surface-border);
+      color: var(--text-primary);
+      font-size: 0.8rem;
+      padding: 0.55rem 1.1rem;
+      border-radius: 9999px;
+      box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.25);
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s var(--ease-spring);
+    }
+
+    .toast-pill.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
   </style>
 </head>
 <body data-state="IDLE">
@@ -1257,7 +1806,13 @@
     <!-- Top Bar -->
     <header class="top-bar">
       <div class="brand">
-        <span class="brand-symbol" aria-hidden="true"></span>
+        <span class="brand-symbol" aria-hidden="true">
+          <svg viewBox="0 0 24 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M5 4.5C9.5 3 15.5 3.5 19 6C16.5 9.5 13 11.5 12 13C10.5 11 7 8.5 5 4.5Z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M12 13C10.5 15 6.8 18 5 21.5C9.2 23 15.2 22.4 19 20C16.4 17 13.5 14.5 12 13Z" fill="currentColor" fill-opacity="0.32" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+            <circle cx="12" cy="13" r="1.4" fill="#d97706"/>
+          </svg>
+        </span>
         <h1>CalmClock</h1>
       </div>
       <div class="top-actions">
@@ -1302,14 +1857,30 @@
       </div>
     </nav>
 
+    <!-- Active Soundscape Indicator (Tap to change) -->
+    <button class="sound-chip" id="soundChip" title="Select ambient soundscape" aria-label="Select ambient soundscape">
+      <span class="audio-equalizer" id="soundChipEq" aria-hidden="true">
+        <span class="audio-bar"></span>
+        <span class="audio-bar"></span>
+        <span class="audio-bar"></span>
+      </span>
+      <span id="soundChipLabel">Ambient: Off</span>
+    </button>
+
     <!-- Focus Intention (optional) -->
-    <div class="intention-wrap" id="intentionWrap">
-      <label for="intentionInput" class="sr-only">What are you focusing on?</label>
-      <input type="text" id="intentionInput" class="intention-input" placeholder="What are you focusing on?" maxlength="60" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="done">
+    <div class="intention-slot">
+      <div class="intention-wrap" id="intentionWrap">
+        <label for="intentionInput" class="sr-only">What are you focusing on?</label>
+        <input type="text" id="intentionInput" class="intention-input" placeholder="What are you focusing on?" maxlength="60" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="done">
+      </div>
+      <div class="intention-display" id="intentionDisplay" aria-hidden="true"></div>
     </div>
 
     <!-- Timer Stage -->
     <main class="timer-stage" id="timerStage">
+      <!-- CalmClock Living 3D Sculptural Ribbon Hourglass -->
+      <canvas id="hourglassCanvas" class="hourglass-canvas" width="480" height="480" aria-label="CalmClock Living Hourglass Timer"></canvas>
+
       <div class="aura-ring outer" aria-hidden="true"></div>
       <div class="aura-ring middle" aria-hidden="true"></div>
 
@@ -1335,8 +1906,6 @@
 
         <div class="breath-text" id="breathText" aria-hidden="true">Breathe in</div>
         <div class="breath-countdown" id="breathCountdown" aria-hidden="true">4</div>
-
-        <div class="intention-display" id="intentionDisplay" aria-hidden="true"></div>
 
         <div class="cycle-pills" id="cyclePills" aria-hidden="true">
           <span class="cycle-dot" id="cd-1"></span>
@@ -1396,8 +1965,26 @@
       </div>
 
       <div id="statsEmptyState" class="stats-empty" hidden>
-        <p>No sessions completed yet.</p>
-        <p class="stats-empty-sub">Begin your first focus session to start tracking.</p>
+        <div class="stats-empty-zen">
+          <div class="stats-zen-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/>
+              <polyline points="12 6 12 12 16 14"/>
+            </svg>
+          </div>
+          <div class="stats-empty-title">Your Mindful Focus Journal</div>
+          <p class="stats-empty-desc">
+            This screen records your personal deep-work sessions, mindful focus time, and breathwork recovery without cloud tracking.
+          </p>
+          <div style="display:flex; flex-direction:column; gap:0.45rem; width:100%; text-align:left; font-size:0.75rem; color:var(--text-secondary); margin:0.4rem 0 0.8rem; background:rgba(52,211,153,0.06); padding:0.6rem 0.8rem; border-radius:12px; border:1px solid rgba(52,211,153,0.12);">
+            <div style="display:flex; align-items:center; gap:0.5rem;"><span style="color:var(--accent); font-size:0.95rem;">⏱️</span> <span><strong>Daily Focus Time:</strong> Track total deep work hours & minutes</span></div>
+            <div style="display:flex; align-items:center; gap:0.5rem;"><span style="color:var(--accent); font-size:0.95rem;">🧘</span> <span><strong>Mindful Recovery:</strong> Log completed breathing exercises</span></div>
+            <div style="display:flex; align-items:center; gap:0.5rem;"><span style="color:var(--accent); font-size:0.95rem;">🔒</span> <span><strong>100% Offline:</strong> Kept strictly on your device with zero cloud tracking</span></div>
+          </div>
+          <button class="btn btn-primary" id="startFirstSessionBtn" style="width:100%; font-size:0.86rem; padding:0.6rem; border-radius:12px;">
+            Begin Your First Session
+          </button>
+        </div>
       </div>
 
       <div id="statsContent" class="stats-grid">
@@ -1415,18 +2002,115 @@
         </div>
       </div>
 
-      <div class="stats-footer">
-        <button class="btn btn-ghost" id="clearHistoryBtn">Clear history</button>
-        <a href="./privacy.html">Privacy</a>
+      <!-- Post-Session Mindful Breathwork Option -->
+      <div class="pref-row">
+        <div>
+          <div class="pref-title"><span>🧘</span> Post-Session Breathing</div>
+          <div class="pref-desc">4-4-4 guided breathing recovery when timer ends</div>
+        </div>
+        <button id="breathworkToggleBtn" class="pill-toggle active" role="switch" aria-checked="true">
+          Enabled
+        </button>
       </div>
-      <p class="stats-empty-sub">Saved on this device · Last 90 sessions</p>
-      <p class="stats-empty-sub">No background alarms. Return to continue your session.</p>
+
+      <!-- Optional Completion Notification (Android Native Only) -->
+      <div id="notifPrefRow" class="pref-row" hidden>
+        <div>
+          <div class="pref-title"><span>🔔</span> Completion Notification</div>
+          <div class="pref-desc">Gentle Android alert if a session finishes in background</div>
+        </div>
+        <button id="notifToggleBtn" class="pill-toggle" role="switch" aria-checked="false">
+          Off
+        </button>
+      </div>
+
+      <div class="stats-actions-row">
+        <button class="btn btn-ghost" id="clearHistoryBtn" style="font-size:0.78rem; padding:0.35rem 0.75rem;">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="margin-right:4px;">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+          </svg>
+          Clear History
+        </button>
+        <a href="./privacy.html" class="stats-privacy-pill">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          100% Offline & Private
+        </a>
+      </div>
+
+      <p class="stats-empty-sub" style="margin-top:0.1rem; text-align:center;">Saved on device · Zero cloud telemetry · Last 90 sessions</p>
     </div>
   </div>
+
+  <!-- Soundscapes Overlay -->
+  <div id="soundOverlay" class="modal-sheet-overlay" role="dialog" aria-modal="true" aria-label="Ambient Soundscapes" hidden>
+    <div class="modal-sheet-card">
+      <div class="modal-header">
+        <h2 class="modal-title">
+          <span>🎧</span> Ambient Soundscapes
+        </h2>
+        <button class="icon-btn" id="soundCloseBtn" aria-label="Close soundscapes">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="sound-grid" id="soundGrid">
+        <button class="sound-card active" data-sound="rain">
+          <span class="sound-card-name">🌧️ Midnight Rain</span>
+          <span class="sound-card-desc">Soft window rain drops</span>
+        </button>
+        <button class="sound-card" data-sound="forest">
+          <span class="sound-card-name">🍃 Zen Forest</span>
+          <span class="sound-card-desc">Binaural stream & birds</span>
+        </button>
+        <button class="sound-card" data-sound="lofi">
+          <span class="sound-card-name">☕ Deep Lo-Fi</span>
+          <span class="sound-card-desc">Muted vinyl study beats</span>
+        </button>
+        <button class="sound-card" data-sound="bowls">
+          <span class="sound-card-name">🔔 Singing Bowls</span>
+          <span class="sound-card-desc">432 Hz calm resonance</span>
+        </button>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:0.45rem;">
+        <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:var(--text-secondary);">
+          <span>Volume</span>
+          <span id="soundVolLabel">60%</span>
+        </div>
+        <input type="range" id="soundVolSlider" class="sound-volume-slider" min="0" max="100" value="60">
+      </div>
+
+      <div class="pref-row" style="margin:0;">
+        <div>
+          <div class="pref-title"><span>🔔</span> Session Bells</div>
+          <div class="pref-desc">Soft chime at session start, breathing cues &amp; completion</div>
+        </div>
+        <button id="bellToggleBtn" class="pill-toggle active" role="switch" aria-checked="true">
+          Enabled
+        </button>
+      </div>
+
+      <div class="sound-footer-row">
+        <span class="stats-empty-sub" style="margin:0;">Tap a sound to preview · Loops during focus</span>
+        <button class="btn btn-ghost" id="soundOffBtn" style="font-size:0.76rem; padding:0.25rem 0.6rem; min-height:32px;">Turn Off</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastPill" class="toast-pill" role="status" aria-live="polite"></div>
 
   <script>
     (function () {
       'use strict';
+      if (document.fonts) document.fonts.load('400 16px "Space Mono"');
 
       /* ==========================================================
          CONSTANTS & SPECIFICATIONS
@@ -1486,7 +2170,10 @@
       // User Preferences
       let isDark = false;
       let soundOn = false;
+      let chimesEnabled = true;
+      let notificationsEnabled = false;
       let focusMode = false;
+      let breathworkEnabled = true;
 
       // Wake Lock API Sentinel
       let wakeLockSentinel = null;
@@ -1524,6 +2211,815 @@
       const exitFocusBtn = $('exitFocusBtn');
       const metaThemeColor = $('metaThemeColor');
       const statusAnnouncer = $('statusAnnouncer');
+      const hourglassCanvas = $('hourglassCanvas');
+
+      /* ==========================================================
+         CALMCLOCK 3D LIVING SCULPTURAL HOURGLASS ENGINE
+         ========================================================== */
+      class CalmHourglass {
+        constructor(canvas) {
+          this.canvas = canvas;
+          this.ctx = canvas ? canvas.getContext('2d') : null;
+          this.progress = 0;       // 0 (100% upper) -> 1 (100% lower)
+          this.isRunning = false;
+          this.isPaused = false;
+          this.isComplete = false;
+          this.isDark = false;
+          this.reducedMotion = false;
+          this.tiltX = 0;
+          this.tiltY = 0;
+          this.targetTiltX = 0;
+          this.targetTiltY = 0;
+          this.time = 0;
+          this.shimmerAlpha = 0;
+          this.launchStartTime = 0;
+
+          // Touch ripples
+          this.ripples = [];
+
+          // Deterministic Mulberry32 PRNG so sand specks look natural (no Moire patterns)
+          const createRng = (seed) => {
+            let a = seed >>> 0;
+            return () => {
+              a = (a + 0x6D2B79F5) | 0;
+              let t = Math.imul(a ^ (a >>> 15), 1 | a);
+              t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+              return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+            };
+          };
+
+          // Pre-generate Granular Sand Specks (Stippling & Material Realism)
+          const rngUpper = createRng(104729);
+          this.sandSpecksUpper = [];
+          for (let i = 0; i < 120; i++) {
+            const u = rngUpper();
+            const v = rngUpper();
+            const sx = (rngUpper() - 0.5) * 2;
+            const yNorm = 0.08 + 0.88 * (0.25 * u + 0.75 * v);
+            const y = -yNorm * 76;
+            const maxW = 11 + 65 * Math.sin(yNorm * Math.PI * 0.72);
+            const x = sx * maxW * 0.84;
+            const rad = 0.52 + rngUpper() * 0.56;
+            const colorType = Math.floor(rngUpper() * 4);
+            this.sandSpecksUpper.push({ x, y, rad, colorType, phase: rngUpper() * 6.28 });
+          }
+
+          const rngLower = createRng(224737);
+          this.sandSpecksLower = [];
+          for (let i = 0; i < 145; i++) {
+            const u = rngLower();
+            const v = rngLower();
+            const sx = (rngLower() - 0.5) * 2;
+            const yNorm = 0.04 + 0.92 * (0.3 * u + 0.7 * v);
+            const y = 126 - yNorm * 72;
+            const maxW = 15 + 63 * Math.pow(Math.max(0.08, (126 - y) / 72), 0.48);
+            const x = sx * maxW * 0.83;
+            const rad = 0.52 + rngLower() * 0.58;
+            const colorType = Math.floor(rngLower() * 4);
+            this.sandSpecksLower.push({ x, y, rad, colorType, phase: rngLower() * 6.28 });
+          }
+
+          // Pre-generate Stream Particles (Gravitational falling grains)
+          this.streamParticles = [];
+          for (let i = 0; i < 40; i++) {
+            this.streamParticles.push({
+              seed: i * 73.1,
+              speed: 0.14 + (i % 7) * 0.024,
+              radius: 0.55 + (i % 4) * 0.16, // fine grains 0.55px to 1.03px
+              drift: (Math.sin(i * 1.7) * 0.8),
+              colorType: i % 4 // 0: bright silica, 1: warm gold, 2: soft amber, 3: quartz
+            });
+          }
+
+          // Pre-generate Avalanche Cascading Particles (Slumping Dune physics)
+          this.avalancheParticles = [];
+          for (let i = 0; i < 22; i++) {
+            this.avalancheParticles.push({
+              side: (i % 2 === 0) ? -1 : 1, // left or right slope
+              offset: (i * 0.173) % 1,      // initial phase
+              speed: 0.16 + (i % 5) * 0.035, // gentle rolling speed
+              radius: 0.65 + (i % 3) * 0.35,
+              scatter: (Math.sin(i * 9.1) * 2.2),
+              colorType: i % 4
+            });
+          }
+
+          // Pre-generate Upper Funnel Surface Grains (Crater draining)
+          this.funnelGrains = [];
+          for (let i = 0; i < 14; i++) {
+            this.funnelGrains.push({
+              side: (i % 2 === 0) ? -1 : 1,
+              phase: (i * 0.19) % 1,
+              speed: 0.08 + (i % 3) * 0.03,
+              radius: 0.6 + (i % 3) * 0.3
+            });
+          }
+        }
+
+        setDark(isDark) {
+          this.isDark = isDark;
+          this.render(performance.now(), 0.016);
+        }
+
+        setReducedMotion(reduced) {
+          this.reducedMotion = reduced;
+          this.render(performance.now(), 0.016);
+        }
+
+        setTilt(x, y) {
+          this.targetTiltX = Math.max(-1, Math.min(1, x));
+          this.targetTiltY = Math.max(-1, Math.min(1, y));
+        }
+
+        playLaunchFlourish() {
+          if (this.reducedMotion) return;
+          this.launchStartTime = performance.now();
+        }
+
+        addRipple(normX = 0, normY = 0) {
+          if (this.reducedMotion) return;
+          if (this.ripples.length > 5) this.ripples.shift();
+          this.ripples.push({
+            x: normX * 45,
+            y: normY * 55,
+            radius: 4,
+            maxRadius: 110,
+            alpha: 0.85
+          });
+        }
+
+        start() {
+          this.isRunning = true;
+          this.isPaused = false;
+          this.isComplete = false;
+        }
+
+        pause() {
+          this.isRunning = false;
+          this.isPaused = true;
+          this.render(performance.now(), 0.016);
+        }
+
+        resume() {
+          this.isRunning = true;
+          this.isPaused = false;
+          this.isComplete = false;
+        }
+
+        reset() {
+          this.progress = 0;
+          this.isRunning = false;
+          this.isPaused = false;
+          this.isComplete = false;
+          this.shimmerAlpha = 0;
+          this.ripples = [];
+          this.render(performance.now(), 0.016);
+        }
+
+        complete() {
+          this.progress = 1;
+          this.isRunning = false;
+          this.isPaused = false;
+          this.isComplete = true;
+          this.shimmerAlpha = 1;
+          this.render(performance.now(), 0.016);
+        }
+
+        updateProgress(progress) {
+          if (this.isComplete) return; // Protect completion state until reset()
+          this.progress = Math.max(0, Math.min(1, progress));
+        }
+
+        render(currentTime = 0, dt = 0.016) {
+          if (!this.ctx || !this.canvas) return;
+          const ctx = this.ctx;
+          const dpr = Math.min(window.devicePixelRatio || 1, 3);
+          const cssW = (this.canvas.width / dpr) || 340;
+          const cssH = (this.canvas.height / dpr) || 380;
+          if (!cssW || !cssH) return;
+
+          // Delta-time based smooth tilt interpolation (identical on 60Hz, 90Hz, 120Hz)
+          const tiltFactor = 1 - Math.pow(0.001, Math.min(dt, 0.05));
+          this.tiltX += (this.targetTiltX - this.tiltX) * tiltFactor;
+          this.tiltY += (this.targetTiltY - this.tiltY) * tiltFactor;
+          this.time = currentTime;
+
+          ctx.save();
+          // Always map coordinate system to logical CSS pixels scaled by DPR
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, cssW, cssH);
+
+          // Micro floating motion (restrained 3-5 deg perspective tilt)
+          const floatY = this.reducedMotion ? 0 : Math.sin(this.time * 0.001) * 3 + this.tiltY * 5;
+          const floatX = this.reducedMotion ? 0 : Math.cos(this.time * 0.0008) * 1.5 + this.tiltX * 5;
+          const floatRot = this.reducedMotion ? 0 : Math.sin(this.time * 0.0006) * 0.012 + this.tiltX * 0.035;
+
+          let launchScale = 1;
+          let launchGlow = 0;
+          let launchAlpha = 1;
+          let haloSweepProgress = 1;
+          if (this.launchStartTime > 0 && !this.reducedMotion) {
+            const elapsedLaunch = Math.max(0, currentTime - this.launchStartTime);
+            if (elapsedLaunch < 960) {
+              const lt = elapsedLaunch / 960;
+              const ease = 1 - Math.pow(1 - lt, 3);
+              launchScale = 0.91 + 0.09 * ease;
+              launchAlpha = 0.18 + 0.82 * Math.min(1, lt * 1.45);
+              haloSweepProgress = 1 - Math.pow(1 - Math.min(1, lt / 0.88), 3);
+              launchGlow = Math.sin(lt * Math.PI);
+            } else {
+              this.launchStartTime = 0;
+            }
+          }
+
+          ctx.globalAlpha = launchAlpha;
+          const cx = cssW / 2 + floatX;
+          const cy = cssH / 2 + floatY;
+          const scale = (Math.min(cssW, cssH) / 360) * launchScale;
+
+          ctx.translate(cx, cy);
+          ctx.rotate(floatRot);
+          ctx.scale(scale, scale);
+
+          // Themes: Sanctuary Ivory & Obsidian Sanctuary
+          const T = this.isDark ? {
+            haloStart: 'rgba(230, 190, 80, 0.1)',
+            haloMid: 'rgba(230, 190, 80, 0.95)',
+            haloGlow: 'rgba(230, 190, 80, 0.35)',
+            ribbonDark1: '#022118',
+            ribbonDark2: '#054231',
+            ribbonMid1: '#09634a',
+            ribbonMid2: '#108967',
+            ribbonHighlight: '#34d399',
+            ribbonRim: 'rgba(110, 231, 183, 0.85)',
+            glassBack: 'rgba(255, 255, 255, 0.035)',
+            glassHighlight: 'rgba(255, 255, 255, 0.45)',
+            sandTop: '#fef08a',
+            sandMid: '#f59e0b',
+            sandBase: '#b45309',
+            sandGlow: 'rgba(251, 191, 36, 0.55)',
+            streamParticle: '#ffffff',
+            neckGlow: 'rgba(245, 158, 11, 0.65)',
+            ambientShadow: 'rgba(0, 0, 0, 0.55)'
+          } : {
+            haloStart: 'rgba(201, 154, 66, 0.1)',
+            haloMid: 'rgba(201, 154, 66, 0.95)',
+            haloGlow: 'rgba(201, 154, 66, 0.22)',
+            ribbonDark1: '#033426',
+            ribbonDark2: '#064E3B',
+            ribbonMid1: '#0F766E',
+            ribbonMid2: '#059669',
+            ribbonHighlight: '#A7CBB0',
+            ribbonRim: 'rgba(255, 255, 255, 0.65)',
+            glassBack: 'rgba(255, 255, 255, 0.55)',
+            glassHighlight: 'rgba(255, 255, 255, 0.85)',
+            sandTop: '#fef3c7',
+            sandMid: '#d97706',
+            sandBase: '#92400e',
+            sandGlow: 'rgba(217, 119, 6, 0.38)',
+            streamParticle: '#ffffff',
+            neckGlow: 'rgba(230, 190, 80, 0.55)',
+            ambientShadow: 'rgba(30, 50, 40, 0.18)'
+          };
+
+          // 1. Soft Floor Shadow
+          ctx.save();
+          const floorShadow = ctx.createRadialGradient(0, 142, 10, 0, 142, 100);
+          floorShadow.addColorStop(0, T.ambientShadow);
+          floorShadow.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = floorShadow;
+          ctx.beginPath();
+          ctx.ellipse(0, 142, 95, 22, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          // 2. Celestial Golden Halo Arc (Overhead — sweeps gracefully on launch)
+          ctx.save();
+          const haloStartAngle = -Math.PI * 0.95;
+          const haloFullSpan = Math.PI * 1.13;
+          const haloEndAngle = haloStartAngle + haloFullSpan * haloSweepProgress;
+          ctx.beginPath();
+          ctx.arc(0, -52, 96, haloStartAngle, haloEndAngle, false);
+          const haloGrad = ctx.createLinearGradient(-90, -120, 90, -20);
+          haloGrad.addColorStop(0, T.haloStart);
+          haloGrad.addColorStop(0.35, T.haloMid);
+          haloGrad.addColorStop(0.85, T.haloMid);
+          haloGrad.addColorStop(1, 'rgba(201, 154, 66, 0.15)');
+          ctx.strokeStyle = haloGrad;
+          ctx.lineWidth = 3.4;
+          ctx.lineCap = 'round';
+          ctx.shadowColor = T.haloGlow;
+          ctx.shadowBlur = 12;
+          ctx.stroke();
+
+          if (haloSweepProgress < 0.98) {
+            const tipX = Math.cos(haloEndAngle) * 96;
+            const tipY = -52 + Math.sin(haloEndAngle) * 96;
+            const tipGlow = ctx.createRadialGradient(tipX, tipY, 0.5, tipX, tipY, 10);
+            tipGlow.addColorStop(0, 'rgba(255, 250, 224, 0.95)');
+            tipGlow.addColorStop(0.4, T.haloMid);
+            tipGlow.addColorStop(1, 'rgba(230, 190, 80, 0)');
+            ctx.fillStyle = tipGlow;
+            ctx.beginPath();
+            ctx.arc(tipX, tipY, 10, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+
+          // 3. Chamber Cavity Paths
+          function pathUpperBulb(c) {
+            c.beginPath();
+            c.moveTo(0, 0);
+            c.bezierCurveTo(-28, -25, -70, -62, -88, -96);
+            c.bezierCurveTo(-50, -122, 50, -120, 88, -86);
+            c.bezierCurveTo(70, -52, 28, -22, 0, 0);
+            c.closePath();
+          }
+
+          function pathLowerBulb(c) {
+            c.beginPath();
+            c.moveTo(0, 0);
+            c.bezierCurveTo(-28, 25, -70, 62, -88, 98);
+            c.bezierCurveTo(-48, 132, 48, 130, 86, 94);
+            c.bezierCurveTo(68, 52, 26, 20, 0, 0);
+            c.closePath();
+          }
+
+          // Glass backdrop & 3D cylindrical refraction strokes
+          ctx.save();
+          ctx.lineJoin = 'round';
+          ctx.lineCap = 'round';
+          const glassVolGrad = ctx.createLinearGradient(-88, 0, 88, 0);
+          if (this.isDark) {
+            glassVolGrad.addColorStop(0, 'rgba(52, 211, 153, 0.06)');
+            glassVolGrad.addColorStop(0.25, 'rgba(255, 255, 255, 0.045)');
+            glassVolGrad.addColorStop(0.55, 'rgba(255, 255, 255, 0.018)');
+            glassVolGrad.addColorStop(1, 'rgba(52, 211, 153, 0.05)');
+          } else {
+            glassVolGrad.addColorStop(0, 'rgba(220, 232, 224, 0.58)');
+            glassVolGrad.addColorStop(0.3, 'rgba(255, 255, 255, 0.72)');
+            glassVolGrad.addColorStop(0.7, 'rgba(255, 255, 255, 0.38)');
+            glassVolGrad.addColorStop(1, 'rgba(205, 222, 212, 0.5)');
+          }
+          ctx.fillStyle = glassVolGrad;
+          ctx.strokeStyle = T.glassHighlight;
+          ctx.lineWidth = 1.2;
+
+          pathUpperBulb(ctx);
+          ctx.fill();
+          ctx.stroke();
+
+          pathLowerBulb(ctx);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.bezierCurveTo(28, -22, 70, -52, 88, -86);
+          ctx.strokeStyle = T.ribbonRim;
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.bezierCurveTo(26, 20, 68, 52, 86, 94);
+          ctx.strokeStyle = T.ribbonRim;
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+          ctx.restore();
+
+          // 4. Upper Chamber Sand (Draining Funnel: 1 -> 0 with Realistic Glass Dome Headroom)
+          const upperVol = Math.max(0, Math.min(1, 1 - this.progress));
+          if (upperVol > 0.005 && !this.isComplete) {
+            ctx.save();
+            pathUpperBulb(ctx);
+            ctx.clip();
+
+            // Headroom: Ceiling is at y = -120. Sand ceiling is capped at y = -78,
+            // leaving 42px of clear glass dome breathing space above the sand at 100% full.
+            const wallY = -78 * Math.pow(upperVol, 0.78);
+            const craterDepth = (1 - Math.pow(upperVol, 1.25)) * 24;
+            const centerDipY = Math.min(-2, wallY + craterDepth + (this.reducedMotion || !this.isRunning ? 0 : Math.sin(this.time * 0.002) * 1.1));
+
+            // Naturally settled concave meniscus surface
+            ctx.beginPath();
+            ctx.moveTo(-90, wallY);
+            ctx.bezierCurveTo(-50, wallY + 2.5, -20, centerDipY, 0, centerDipY);
+            ctx.bezierCurveTo(20, centerDipY, 50, wallY + 2.5, 90, wallY);
+            ctx.lineTo(90, 10);
+            ctx.lineTo(-90, 10);
+            ctx.closePath();
+
+            // Volumetric multi-stop gradient (avoiding flat fills)
+            const sandGrad = ctx.createLinearGradient(0, wallY, 0, 0);
+            sandGrad.addColorStop(0, T.sandTop);
+            sandGrad.addColorStop(0.35, T.sandMid);
+            sandGrad.addColorStop(0.82, T.sandBase);
+            sandGrad.addColorStop(1, this.isDark ? '#78350f' : '#713f12');
+            ctx.fillStyle = sandGrad;
+            ctx.shadowColor = T.sandGlow;
+            ctx.shadowBlur = 6;
+            ctx.fill();
+
+            // Granular Sand Specks (Tactile Silica Texture)
+            for (let i = 0; i < this.sandSpecksUpper.length; i++) {
+              const sp = this.sandSpecksUpper[i];
+              const nx = Math.abs(sp.x) / 88;
+              const surfY = wallY + Math.pow(1 - Math.min(1, nx), 1.8) * (centerDipY - wallY);
+              if (sp.y > surfY + 0.8 && sp.y < -1) {
+                const twinkle = Math.sin(this.time * 0.0015 + sp.phase);
+                const alpha = (sp.colorType === 0) ? (0.55 + twinkle * 0.3) :
+                              (sp.colorType === 1) ? (0.65 + twinkle * 0.2) :
+                              (sp.colorType === 2) ? 0.6 : 0.35;
+                ctx.fillStyle = (sp.colorType === 0) ? `rgba(255, 255, 255, ${alpha})` :
+                                (sp.colorType === 1) ? `rgba(254, 240, 138, ${alpha})` :
+                                (sp.colorType === 2) ? `rgba(245, 158, 11, ${alpha})` :
+                                `rgba(146, 64, 14, ${alpha})`;
+                ctx.beginPath();
+                ctx.arc(sp.x, sp.y, sp.rad, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+
+            // Upper crater rim highlight
+            ctx.beginPath();
+            ctx.moveTo(-88, wallY);
+            ctx.bezierCurveTo(-50, wallY + 2.5, -20, centerDipY, 0, centerDipY);
+            ctx.bezierCurveTo(20, centerDipY, 50, wallY + 2.5, 88, wallY);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+            ctx.lineWidth = 1.3;
+            ctx.stroke();
+
+            // Sliding surface grains in upper chamber funnel (towards neck)
+            if (this.isRunning && !this.reducedMotion && upperVol < 0.98) {
+              for (let i = 0; i < this.funnelGrains.length; i++) {
+                const fg = this.funnelGrains[i];
+                const u = ((this.time * fg.speed * 0.0006 + fg.phase) % 1);
+                const gx = fg.side * (1 - u) * (65 * Math.pow(upperVol, 0.5));
+                const gy = wallY + Math.pow(u, 1.45) * (centerDipY - wallY);
+                ctx.fillStyle = 'rgba(255, 255, 255, ' + (0.55 * (1 - u)) + ')';
+                ctx.beginPath();
+                ctx.arc(gx, gy, fg.radius, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+
+            ctx.restore();
+          }
+
+          // 5. Lower Chamber Sand (Accumulating Conical Dune: 0 -> 1 with Real Headspace)
+          const lowerVol = Math.max(0, Math.min(1, this.progress));
+          if (lowerVol > 0.005) {
+            ctx.save();
+            pathLowerBulb(ctx);
+            ctx.clip();
+
+            // Headspace: Floor is at y = 128. Neck is at y = 0.
+            // When fully completed (lowerVol = 1.0), base reaches y = 58, and apex reaches y = 48.
+            // This leaves ~48px of clear glass headspace (37% empty vertical height, ~78% volume fill)
+            // below the neck, so it NEVER looks edge-to-edge packed or touching the neck!
+            const fillY = 128 - 70 * Math.pow(lowerVol, 0.78);
+            const peakHeight = (this.isRunning && this.progress < 0.999) ? (14 * (1 - lowerVol * 0.25)) : (9 * (1 - lowerVol * 0.2));
+            const dunePeak = fillY - peakHeight;
+            const slopeW = Math.min(84, 16 + 68 * Math.pow(lowerVol, 0.52));
+
+            ctx.beginPath();
+            ctx.moveTo(-110, 145);
+            ctx.lineTo(-110, fillY + 4);
+            ctx.bezierCurveTo(-slopeW * 0.65, fillY + 3, -slopeW * 0.22, dunePeak, 0, dunePeak);
+            ctx.bezierCurveTo(slopeW * 0.22, dunePeak, slopeW * 0.65, fillY + 3, 110, fillY + 4);
+            ctx.lineTo(110, 145);
+            ctx.closePath();
+
+            // Volumetric multi-stop gradient with glass contact shadow
+            const lowerSandGrad = ctx.createLinearGradient(0, dunePeak, 0, 132);
+            lowerSandGrad.addColorStop(0, T.sandTop);
+            lowerSandGrad.addColorStop(0.28, T.sandMid);
+            lowerSandGrad.addColorStop(0.72, T.sandBase);
+            lowerSandGrad.addColorStop(1, this.isDark ? '#582307' : '#713f12');
+            ctx.fillStyle = lowerSandGrad;
+            ctx.shadowColor = T.sandGlow;
+            ctx.shadowBlur = 8;
+            ctx.fill();
+
+            // Granular Sand Specks in Lower Dune Volume
+            for (let i = 0; i < this.sandSpecksLower.length; i++) {
+              const sp = this.sandSpecksLower[i];
+              const nx = Math.abs(sp.x) / slopeW;
+              const duneSurf = (nx <= 1) ? (dunePeak + Math.pow(nx, 1.35) * (fillY + 3 - dunePeak)) : (fillY + 4);
+              if (sp.y > duneSurf + 0.8 && sp.y <= 128) {
+                const twinkle = Math.sin(this.time * 0.0016 + sp.phase);
+                const alpha = (sp.colorType === 0) ? (0.55 + twinkle * 0.3) :
+                              (sp.colorType === 1) ? (0.65 + twinkle * 0.2) :
+                              (sp.colorType === 2) ? 0.6 : 0.35;
+                ctx.fillStyle = (sp.colorType === 0) ? `rgba(255, 255, 255, ${alpha})` :
+                                (sp.colorType === 1) ? `rgba(254, 240, 138, ${alpha})` :
+                                (sp.colorType === 2) ? `rgba(245, 158, 11, ${alpha})` :
+                                `rgba(146, 64, 14, ${alpha})`;
+                ctx.beginPath();
+                ctx.arc(sp.x, sp.y, sp.rad, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+
+            // Dune crest rim highlight
+            ctx.beginPath();
+            ctx.moveTo(-slopeW, fillY + 4);
+            ctx.bezierCurveTo(-slopeW * 0.65, fillY + 3, -slopeW * 0.22, dunePeak, 0, dunePeak);
+            ctx.bezierCurveTo(slopeW * 0.22, dunePeak, slopeW * 0.65, fillY + 3, slopeW, fillY + 4);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+            ctx.lineWidth = 1.3;
+            ctx.stroke();
+
+            // REAL-LIFE AVALANCHE: Sand grains piling up at apex and sliding down slopes
+            if (this.isRunning && this.progress < 0.999 && !this.reducedMotion) {
+              for (let i = 0; i < this.avalancheParticles.length; i++) {
+                const ap = this.avalancheParticles[i];
+                const u = ((this.time * ap.speed * 0.00075 + ap.offset) % 1);
+                const px = ap.side * (Math.pow(u, 0.95) * slopeW + ap.scatter * (1 - u));
+                const py = dunePeak + Math.pow(u, 1.45) * (fillY + 4 - dunePeak);
+                const alpha = Math.sin(u * Math.PI) * 0.8;
+
+                ctx.fillStyle = (ap.colorType === 0) ? `rgba(255, 255, 255, ${alpha})` :
+                                (ap.colorType === 1) ? `rgba(254, 240, 138, ${alpha})` :
+                                (ap.colorType === 2) ? `rgba(245, 158, 11, ${alpha * 0.9})` :
+                                `rgba(217, 119, 6, ${alpha * 0.8})`;
+                ctx.beginPath();
+                ctx.arc(px, py, ap.radius, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+
+            ctx.restore();
+          }
+
+          // 6. Falling Sand Stream & Fine Granular Silica Grains
+          if (this.isRunning && this.progress < 0.999 && this.progress > 0) {
+            ctx.save();
+            const lowerVol = Math.max(0, Math.min(1, this.progress));
+            const fillY = 128 - 70 * Math.pow(lowerVol, 0.78);
+            const peakHeight = 14 * (1 - lowerVol * 0.25);
+            const duneY = fillY - peakHeight;
+
+            // Thin, elegant translucent stream core (1.4px at neck to 2.2px at dune)
+            const streamGrad = ctx.createLinearGradient(0, 0, 0, duneY);
+            streamGrad.addColorStop(0, 'rgba(255, 255, 255, 0.85)');
+            streamGrad.addColorStop(0.18, T.sandTop);
+            streamGrad.addColorStop(0.72, T.sandMid);
+            streamGrad.addColorStop(1, 'rgba(217, 119, 6, 0.4)');
+
+            ctx.beginPath();
+            ctx.moveTo(-0.7, 0);
+            ctx.lineTo(0.7, 0);
+            ctx.lineTo(1.1, duneY);
+            ctx.lineTo(-1.1, duneY);
+            ctx.closePath();
+            ctx.fillStyle = streamGrad;
+            ctx.shadowColor = T.sandGlow;
+            ctx.shadowBlur = 6;
+            ctx.fill();
+
+            // Inner fine luminous filament (0.6px to 0.9px)
+            ctx.beginPath();
+            ctx.moveTo(-0.35, 0);
+            ctx.lineTo(0.35, 0);
+            ctx.lineTo(0.5, duneY);
+            ctx.lineTo(-0.5, duneY);
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+            ctx.fill();
+
+            // Gravitational Accelerating Grains (Real granular stream)
+            if (!this.reducedMotion) {
+              for (let i = 0; i < this.streamParticles.length; i++) {
+                const sp = this.streamParticles[i];
+                const tFrac = ((this.time * sp.speed * 0.00065 + sp.seed * 0.02) % 1);
+                // Quadratic gravity acceleration: s = 1/2 * g * t^2
+                const pY = Math.pow(tFrac, 1.55) * duneY;
+                if (pY >= 0 && pY <= duneY) {
+                  const flutter = Math.sin(pY * 0.22 + sp.seed) * (0.35 + 0.55 * (pY / duneY)) + sp.drift * 0.45;
+                  const grainAlpha = 0.65 + 0.35 * Math.sin(pY * 0.3 + sp.seed);
+                  ctx.fillStyle = (sp.colorType === 0) ? `rgba(255, 255, 255, ${grainAlpha})` :
+                                  (sp.colorType === 1) ? `rgba(254, 240, 138, ${grainAlpha})` :
+                                  (sp.colorType === 2) ? `rgba(245, 158, 11, ${grainAlpha * 0.9})` :
+                                  `rgba(251, 191, 36, ${grainAlpha})`;
+                  ctx.beginPath();
+                  ctx.arc(flutter, pY, sp.radius, 0, Math.PI * 2);
+                  ctx.fill();
+                }
+              }
+
+              // Apex Impact Dispersion & Micro-Dust Bounces
+              const impactW = 5 + Math.sin(this.time * 0.015) * 1.5;
+              ctx.beginPath();
+              ctx.ellipse(0, duneY, impactW, impactW * 0.3, 0, 0, Math.PI * 2);
+              ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+              ctx.shadowColor = T.sandGlow;
+              ctx.shadowBlur = 6;
+              ctx.fill();
+
+              for (let j = 0; j < 6; j++) {
+                const mSeed = j * 39.7;
+                const mPhase = ((this.time * 0.0032 + mSeed) % 1);
+                const mX = Math.cos(j * 1.05) * (mPhase * 7.5);
+                const mY = duneY - Math.sin(mPhase * Math.PI) * 3.5;
+                const mAlpha = (1 - mPhase) * 0.55;
+                ctx.fillStyle = `rgba(255, 255, 255, ${mAlpha})`;
+                ctx.beginPath();
+                ctx.arc(mX, mY, 0.6, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+
+            ctx.restore();
+          }
+
+          // 7. Front Glass Curved Specular Reflection Arcs (Glass in front of sand)
+          ctx.save();
+          // Upper bulb outer shoulder reflection arc
+          ctx.beginPath();
+          ctx.moveTo(-82, -92);
+          ctx.bezierCurveTo(-65, -114, -20, -118, 20, -114);
+          const upperArcGrad = ctx.createLinearGradient(-82, -114, 20, -114);
+          upperArcGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
+          upperArcGrad.addColorStop(0.35, T.glassHighlight);
+          upperArcGrad.addColorStop(0.85, 'rgba(255, 255, 255, 0.25)');
+          upperArcGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+          ctx.strokeStyle = upperArcGrad;
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+
+          // Lower bulb outer curved reflection arc
+          ctx.beginPath();
+          ctx.moveTo(80, 96);
+          ctx.bezierCurveTo(62, 122, 18, 126, -20, 124);
+          const lowerArcGrad = ctx.createLinearGradient(80, 124, -20, 124);
+          lowerArcGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
+          lowerArcGrad.addColorStop(0.4, T.glassHighlight);
+          lowerArcGrad.addColorStop(0.85, 'rgba(255, 255, 255, 0.22)');
+          lowerArcGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+          ctx.strokeStyle = lowerArcGrad;
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+
+          // Neck glass side specular glints
+          ctx.beginPath();
+          ctx.moveTo(-6, -10);
+          ctx.lineTo(-4, 10);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+          ctx.lineWidth = 1.0;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(6, -10);
+          ctx.lineTo(4, 10);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+          ctx.lineWidth = 1.0;
+          ctx.stroke();
+          ctx.restore();
+
+          // 8. Center Neck Golden Glow
+          ctx.save();
+          const glowRadius = 26 + launchGlow * 22;
+          const neckGlow = ctx.createRadialGradient(0, 0, 1, 0, 0, glowRadius);
+          neckGlow.addColorStop(0, this.isRunning ? 'rgba(255, 255, 255, 0.98)' : (launchGlow > 0.01 ? 'rgba(255, 252, 230, 0.95)' : 'rgba(255, 250, 220, 0.75)'));
+          neckGlow.addColorStop(0.35, T.neckGlow);
+          neckGlow.addColorStop(1, 'rgba(245, 158, 11, 0)');
+          ctx.fillStyle = neckGlow;
+          ctx.beginPath();
+          ctx.arc(0, 0, glowRadius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          // 9. Sculptural Silk Emerald Ribbons
+          // Upper Left Ribbon
+          ctx.save();
+          const upperLeftGrad = ctx.createLinearGradient(-90, -100, 10, -10);
+          upperLeftGrad.addColorStop(0, T.ribbonDark1);
+          upperLeftGrad.addColorStop(0.4, T.ribbonDark2);
+          upperLeftGrad.addColorStop(0.75, T.ribbonMid1);
+          upperLeftGrad.addColorStop(1, T.ribbonMid2);
+
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.bezierCurveTo(-30, -25, -72, -62, -90, -96);
+          ctx.bezierCurveTo(-80, -110, -56, -110, -36, -92);
+          ctx.bezierCurveTo(-54, -68, -24, -28, 0, 0);
+          ctx.closePath();
+
+          ctx.fillStyle = upperLeftGrad;
+          ctx.shadowColor = this.isDark ? 'rgba(16, 185, 129, 0.4)' : 'rgba(6, 78, 59, 0.25)';
+          ctx.shadowBlur = 12;
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.moveTo(-90, -96);
+          ctx.bezierCurveTo(-80, -110, -56, -110, -36, -92);
+          ctx.strokeStyle = T.ribbonRim;
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+          ctx.restore();
+
+          // Right Upper Lip
+          ctx.save();
+          const topLipGrad = ctx.createLinearGradient(-36, -92, 88, -82);
+          topLipGrad.addColorStop(0, T.ribbonDark2);
+          topLipGrad.addColorStop(0.5, T.ribbonMid1);
+          topLipGrad.addColorStop(0.85, T.ribbonMid2);
+          topLipGrad.addColorStop(1, T.ribbonHighlight);
+
+          ctx.beginPath();
+          ctx.moveTo(-36, -92);
+          ctx.bezierCurveTo(2, -120, 54, -116, 88, -82);
+          ctx.bezierCurveTo(70, -78, 42, -92, -6, -92);
+          ctx.closePath();
+          ctx.fillStyle = topLipGrad;
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.moveTo(-36, -92);
+          ctx.bezierCurveTo(2, -120, 54, -116, 88, -82);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+          ctx.restore();
+
+          // Lower Sweeping Ribbon
+          ctx.save();
+          const lowerRibbonGrad = ctx.createLinearGradient(-90, 105, 86, 96);
+          lowerRibbonGrad.addColorStop(0, T.ribbonDark1);
+          lowerRibbonGrad.addColorStop(0.35, T.ribbonDark2);
+          lowerRibbonGrad.addColorStop(0.7, T.ribbonMid1);
+          lowerRibbonGrad.addColorStop(0.9, T.ribbonMid2);
+          lowerRibbonGrad.addColorStop(1, T.ribbonHighlight);
+
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.bezierCurveTo(-30, 28, -70, 68, -90, 106);
+          ctx.bezierCurveTo(-72, 124, -22, 130, 18, 120);
+          ctx.bezierCurveTo(58, 110, 82, 98, 88, 92);
+          ctx.bezierCurveTo(72, 90, 44, 100, 10, 108);
+          ctx.bezierCurveTo(-26, 114, -64, 106, -74, 94);
+          ctx.bezierCurveTo(-60, 68, -24, 30, 0, 0);
+          ctx.closePath();
+
+          ctx.fillStyle = lowerRibbonGrad;
+          ctx.shadowColor = this.isDark ? 'rgba(16, 185, 129, 0.4)' : 'rgba(6, 78, 59, 0.25)';
+          ctx.shadowBlur = 14;
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.moveTo(-90, 106);
+          ctx.bezierCurveTo(-72, 124, -22, 130, 18, 120);
+          ctx.bezierCurveTo(58, 110, 82, 98, 88, 92);
+          ctx.strokeStyle = T.ribbonRim;
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+          ctx.restore();
+
+          // 10. Touch / Tap Interactive Refraction Ripples
+          if (this.ripples.length > 0) {
+            ctx.save();
+            for (let i = this.ripples.length - 1; i >= 0; i--) {
+              const r = this.ripples[i];
+              r.radius += 110 * dt;
+              r.alpha *= Math.pow(0.04, Math.min(dt, 0.05));
+              if (r.alpha < 0.01 || r.radius >= r.maxRadius) {
+                this.ripples.splice(i, 1);
+                continue;
+              }
+              ctx.beginPath();
+              ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
+              ctx.strokeStyle = `rgba(230, 190, 80, ${r.alpha})`;
+              ctx.lineWidth = 1.8;
+              ctx.shadowColor = 'rgba(230, 190, 80, 0.4)';
+              ctx.shadowBlur = 8;
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+
+          // 11. Session Completion Shimmer Bloom
+          if (this.progress >= 1 || this.isComplete) {
+            ctx.save();
+            const shimmerAlpha = 0.45 + (this.reducedMotion ? 0 : Math.sin(this.time * 0.0025) * 0.2);
+            const shimmer = ctx.createRadialGradient(0, 55, 8, 0, 55, 125);
+            shimmer.addColorStop(0, `rgba(254, 243, 199, ${shimmerAlpha})`);
+            shimmer.addColorStop(0.4, `rgba(245, 158, 11, ${shimmerAlpha * 0.55})`);
+            shimmer.addColorStop(1, 'rgba(245, 158, 11, 0)');
+            ctx.fillStyle = shimmer;
+            ctx.beginPath();
+            ctx.arc(0, 55, 125, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          ctx.restore();
+        }
+      }
+
+      const hourglass = new CalmHourglass(hourglassCanvas);
+      window.hourglass = hourglass;
 
       /* ==========================================================
          INITIALIZATION
@@ -1586,7 +3082,7 @@
       }
 
       function playTone(freq, duration, vol) {
-        if (!soundOn) return;
+        if (!chimesEnabled) return;
         ensureAudio();
         if (!audioCtx) return;
 
@@ -1618,10 +3114,124 @@
       }
 
       /* ==========================================================
-         SCREEN WAKE LOCK API (Screen Wake on Mobile)
+         AMBIENT SOUNDSCAPES AUDIO ENGINE & NOTIFICATIONS
          ========================================================== */
+      let ambientAudio = null;
+      let currentTrack = 'rain';
+      let ambientVolume = 0.6;
+      let fadeInterval = null;
+      let isPreviewingAudio = false;
+
+      const SOUND_NAMES = {
+        rain: '🌧️ Midnight Rain',
+        forest: '🍃 Zen Forest',
+        lofi: '☕ Deep Lo-Fi',
+        bowls: '🔔 Singing Bowls'
+      };
+
+      function showToast(msg) {
+        const toast = $('toastPill');
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.classList.add('visible');
+        clearTimeout(toast._tid);
+        toast._tid = setTimeout(() => {
+          toast.classList.remove('visible');
+        }, 3200);
+      }
+
+      function initAmbientAudio() {
+        if (!ambientAudio) {
+          ambientAudio = new Audio();
+          ambientAudio.loop = true;
+          ambientAudio.volume = 0;
+        }
+      }
+
+      function updateSoundChip() {
+        const soundChipLabel = $('soundChipLabel');
+        const soundChip = $('soundChip');
+        if (!soundChipLabel || !soundChip) return;
+        if (!soundOn) {
+          soundChipLabel.textContent = 'Ambient: Off';
+          soundChip.classList.remove('audio-active');
+        } else {
+          soundChipLabel.textContent = SOUND_NAMES[currentTrack] || 'Ambient: On';
+          if (appState === STATE.RUNNING || isPreviewingAudio) {
+            soundChip.classList.add('audio-active');
+          } else {
+            soundChip.classList.remove('audio-active');
+          }
+        }
+      }
+
+      function fadeAmbientAudio(targetVol, durationMs) {
+        initAmbientAudio();
+        if (fadeInterval) clearInterval(fadeInterval);
+
+        const steps = 20;
+        const stepTime = Math.max(16, durationMs / steps);
+        const startVol = ambientAudio.volume;
+        const diff = targetVol - startVol;
+        let step = 0;
+
+        fadeInterval = setInterval(() => {
+          step++;
+          const current = Math.min(1, Math.max(0, startVol + (diff * (step / steps))));
+          ambientAudio.volume = current;
+          if (step >= steps) {
+            clearInterval(fadeInterval);
+            fadeInterval = null;
+            if (targetVol === 0 && ambientAudio) {
+              ambientAudio.pause();
+            }
+          }
+        }, stepTime);
+      }
+
+      function startAmbientSound(isPreview = false) {
+        if (!soundOn && !isPreview) return;
+        initAmbientAudio();
+        isPreviewingAudio = isPreview;
+        const src = `sounds/${currentTrack}.mp3`;
+        if (!ambientAudio.src.endsWith(src)) {
+          ambientAudio.src = src;
+        }
+        ambientAudio.play().then(() => {
+          fadeAmbientAudio(ambientVolume, isPreview ? 500 : 1200);
+          updateSoundChip();
+        }).catch(() => {
+          isPreviewingAudio = false;
+          showToast('Audio unavailable — check device volume');
+        });
+      }
+
+      function stopAmbientSound(immediate) {
+        isPreviewingAudio = false;
+        if (!ambientAudio) return;
+        if (immediate) {
+          if (fadeInterval) clearInterval(fadeInterval);
+          ambientAudio.volume = 0;
+          ambientAudio.pause();
+        } else {
+          fadeAmbientAudio(0, 750);
+        }
+        updateSoundChip();
+      }
+
+      /* ==========================================================
+         SCREEN WAKE LOCK API & NATIVE ANDROID INTEGRATIONS
+         ========================================================== */
+      function setNativeKeepScreenOn(keepOn) {
+        try {
+          window.CalmNative?.setKeepScreenOn?.(!!keepOn);
+        } catch (_) {}
+      }
+
       async function requestWakeLock() {
-        if ('wakeLock' in navigator && (appState === STATE.RUNNING || appState === STATE.BREATHING)) {
+        if (appState !== STATE.RUNNING && appState !== STATE.BREATHING) return;
+        setNativeKeepScreenOn(true);
+        if ('wakeLock' in navigator) {
           try {
             if (!wakeLockSentinel) {
               wakeLockSentinel = await navigator.wakeLock.request('screen');
@@ -1636,6 +3246,7 @@
       }
 
       async function releaseWakeLock() {
+        setNativeKeepScreenOn(false);
         if (wakeLockSentinel) {
           try {
             await wakeLockSentinel.release();
@@ -1644,12 +3255,59 @@
         }
       }
 
+      const FOCUS_NOTIF_ID = 1001;
+
+      function syncSystemBars() {
+        try {
+          window.CalmNative?.setSystemBarTheme?.(isDark);
+        } catch (_) {}
+        try {
+          window.Capacitor?.Plugins?.SystemBars?.setStyle?.({ style: isDark ? 'DARK' : 'LIGHT' });
+        } catch (_) {}
+      }
+
+      function getLocalNotificationsPlugin() {
+        if (!window.Capacitor?.isNativePlatform?.()) return null;
+        return window.Capacitor?.Plugins?.LocalNotifications || null;
+      }
+
+      async function scheduleFocusNotification(endTimestamp, minutes) {
+        if (!notificationsEnabled) return;
+        const plugin = getLocalNotificationsPlugin();
+        if (!plugin || !Number.isFinite(endTimestamp) || endTimestamp <= Date.now()) return;
+        try {
+          const perm = await plugin.checkPermissions();
+          if (perm?.display !== 'granted') return;
+          await plugin.cancel({ notifications: [{ id: FOCUS_NOTIF_ID }] }).catch(() => {});
+          await plugin.schedule({
+            notifications: [{
+              id: FOCUS_NOTIF_ID,
+              title: 'Focus session complete',
+              body: `Your ${minutes}-minute CalmClock session is finished.`,
+              schedule: { at: new Date(endTimestamp), allowWhileIdle: true },
+              smallIcon: 'ic_stat_calmclock'
+            }]
+          });
+        } catch (_) {}
+      }
+
+      async function cancelFocusNotification() {
+        const plugin = getLocalNotificationsPlugin();
+        if (!plugin) return;
+        try {
+          await plugin.cancel({ notifications: [{ id: FOCUS_NOTIF_ID }] });
+        } catch (_) {}
+      }
+
       /* ==========================================================
-         PROGRESS RING
+         PROGRESS RING & LIVING HOURGLASS SYNC
          ========================================================== */
       function setProgressRing(fraction) {
         const f = Math.max(0, Math.min(1, fraction));
         dialProgress.style.strokeDashoffset = RING_CIRCUMFERENCE * (1 - f);
+        if (hourglass && appState !== STATE.COMPLETE && appState !== STATE.BREATHING) {
+          hourglass.updateProgress(1 - f);
+        }
       }
 
       /* ==========================================================
@@ -1677,6 +3335,13 @@
       function setState(newState) {
         appState = newState;
         body.setAttribute('data-state', newState);
+        if (hourglass) {
+          if (newState === STATE.RUNNING) hourglass.start();
+          else if (newState === STATE.PAUSED) hourglass.pause();
+          else if (newState === STATE.IDLE) hourglass.reset();
+          else if (newState === STATE.COMPLETE) hourglass.complete();
+          else if (newState === STATE.BREATHING) hourglass.pause();
+        }
         renderUI();
         persistSession();
       }
@@ -1789,7 +3454,10 @@
         vibrate(30);
         announce('Focus session started');
         playTone(528, 1.5, 0.05);
+        if (soundOn) startAmbientSound();
+        updateSoundChip();
         requestWakeLock();
+        scheduleFocusNotification(targetTime, selectedMinutes);
 
         cancelAnim();
         tickTimer();
@@ -1807,7 +3475,11 @@
 
         if (remainingMs <= 0) {
           cancelAnim();
-          transitionToBreathing();
+          if (breathworkEnabled) {
+            transitionToBreathing();
+          } else {
+            transitionToComplete();
+          }
           return;
         }
 
@@ -1819,7 +3491,10 @@
         remainingMs = Math.max(0, targetTime - Date.now());
         setState(STATE.PAUSED);
         announce('Focus session paused');
+        stopAmbientSound(false);
+        updateSoundChip();
         releaseWakeLock();
+        cancelFocusNotification();
       }
 
       function resumeTimer() {
@@ -1828,7 +3503,10 @@
         setState(STATE.RUNNING);
         vibrate(30);
         announce('Focus session resumed');
+        if (soundOn) startAmbientSound();
+        updateSoundChip();
         requestWakeLock();
+        scheduleFocusNotification(targetTime, selectedMinutes);
 
         cancelAnim();
         tickTimer();
@@ -1837,6 +3515,7 @@
       function resetTimer() {
         cancelAnim();
         releaseWakeLock();
+        cancelFocusNotification();
 
         remainingMs = selectedMinutes * 60 * 1000;
         totalMs = remainingMs;
@@ -1844,6 +3523,8 @@
         breathingWasSkipped = false;
         bloomContainer.className = 'bloom-container';
 
+        stopAmbientSound(true);
+        updateSoundChip();
         setState(STATE.IDLE);
         announce('Timer reset');
         setProgressRing(1);
@@ -1866,9 +3547,15 @@
         remainingMs = minutes * 60 * 1000;
         totalMs = remainingMs;
 
+        const customBtn = $('customDurationBtn');
+        const isCustomVal = !DURATION_MAP.includes(minutes);
+        if (customBtn) {
+          customBtn.textContent = isCustomVal ? `${minutes}m` : 'Custom';
+        }
+
         dockBtns.forEach(btn => {
           const m = parseInt(btn.dataset.minutes, 10);
-          const isActive = m === minutes || (btn.id === 'customDurationBtn' && !DURATION_MAP.includes(minutes));
+          const isActive = m === minutes || (btn.id === 'customDurationBtn' && isCustomVal);
           btn.classList.toggle('active', isActive);
           btn.setAttribute('aria-checked', isActive ? 'true' : 'false');
           if (isActive) {
@@ -1888,6 +3575,8 @@
       function transitionToBreathing() {
         breathStartTime = Date.now();
         currentBreathPhase = '';
+        stopAmbientSound(false);
+        cancelFocusNotification();
         setState(STATE.BREATHING);
         vibrate([40, 60, 40]);
         announce('Focus session finished. Guided breathing exercise started.');
@@ -1971,6 +3660,8 @@
         if (appState === STATE.COMPLETE) return;
         cancelAnim();
         releaseWakeLock();
+        cancelFocusNotification();
+        stopAmbientSound(false);
 
         bloomContainer.className = 'bloom-container';
         body.classList.remove('mode-breathing');
@@ -1995,7 +3686,11 @@
             remainingMs = Math.max(0, targetTime - now);
             if (remainingMs <= 0) {
               cancelAnim();
-              transitionToBreathing();
+              if (breathworkEnabled) {
+                transitionToBreathing();
+              } else {
+                transitionToComplete();
+              }
             } else {
               requestWakeLock();
               cancelAnim();
@@ -2042,10 +3737,19 @@
         isDark = loadPreference('theme', false);
         body.classList.toggle('theme-dark', isDark);
         updateThemeIcon();
+        syncSystemBars();
+        if (hourglass) hourglass.setDark(isDark);
 
-        // Sound
+        // Sound & Bells
         soundOn = loadPreference('sound', false);
         updateSoundIcon();
+        chimesEnabled = loadPreference('chimes', true);
+        updateBellUI();
+
+        // Soundscapes
+        currentTrack = loadPreference('soundtrack', 'rain');
+        ambientVolume = loadPreference('volume', 0.6);
+        updateSoundChip();
 
         // Duration
         const savedDuration = loadPreference('duration', 25);
@@ -2058,6 +3762,18 @@
         if (typeof savedIntention === 'string' && savedIntention.trim()) {
           intentionInput.value = savedIntention.trim();
         }
+
+        // Post-Session Breathwork Preference
+        breathworkEnabled = loadPreference('breathwork_enabled', true);
+        updateBreathworkUI();
+
+        // Optional Background Completion Notification (Android Native Only)
+        notificationsEnabled = loadPreference('notifications', false);
+        const notifRow = $('notifPrefRow');
+        if (notifRow) {
+          notifRow.hidden = !window.Capacitor?.isNativePlatform?.();
+        }
+        updateNotifUI();
       }
 
       // ---- Session History ------------------------------------------------
@@ -2144,6 +3860,10 @@
       function toggleFocusMode() {
         focusMode = !focusMode;
         body.classList.toggle('focus-mode', focusMode);
+        ['.top-bar', '.duration-dock-wrap', '#soundChip', '.intention-slot', '#appFooter'].forEach((sel) => {
+          const el = document.querySelector(sel);
+          if (el) el.inert = focusMode;
+        });
         announce(focusMode ? 'Focus mode enabled' : 'Focus mode disabled');
       }
 
@@ -2251,6 +3971,8 @@
         isDark = !isDark;
         body.classList.toggle('theme-dark', isDark);
         updateThemeIcon();
+        syncSystemBars();
+        if (hourglass) hourglass.setDark(isDark);
         savePreference('theme', isDark);
       });
 
@@ -2260,7 +3982,17 @@
         soundOn = !soundOn;
         updateSoundIcon();
         savePreference('sound', soundOn);
-        if (soundOn) playTone(432, 1.2, 0.05);
+        if (soundOn) {
+          playTone(432, 1.2, 0.05);
+          if (appState === STATE.RUNNING) {
+            startAmbientSound();
+          } else {
+            openSoundModal();
+          }
+        } else {
+          stopAmbientSound(true);
+        }
+        updateSoundChip();
       });
 
       // Focus mode toggle
@@ -2281,13 +4013,20 @@
 
       // Keyboard Shortcuts (Desktop & External Mobile Keyboards)
       window.addEventListener('keydown', (e) => {
-        if (statsVisible) {
-          if (e.key === 'Escape') { e.preventDefault(); closeStats(); }
+        if (statsVisible || soundVisible) {
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            if (statsVisible) closeStats();
+            if (soundVisible) closeSoundModal();
+          }
           if (e.key === 'Tab') {
-            const items = [...$('statsPanel').querySelectorAll('button:not(:disabled), a[href]')];
+            const container = statsVisible ? $('statsPanel') : $('soundOverlay').querySelector('.modal-sheet-card');
+            const items = [...container.querySelectorAll('button:not(:disabled), a[href], input:not(:disabled)')];
             const first = items[0], last = items[items.length - 1];
-            if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-            else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+            if (first && last) {
+              if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+              else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+            }
           }
           return;
         }
@@ -2376,6 +4115,185 @@
       $('clearHistoryBtn').addEventListener('click', () => {
         if (confirm('Delete completed session history from this device?')) { saveHistory([]); openStats(); }
       });
+      const startFirstSessionBtn = $('startFirstSessionBtn');
+      if (startFirstSessionBtn) {
+        startFirstSessionBtn.addEventListener('click', () => {
+          closeStats();
+          primaryBtn.focus();
+        });
+      }
+
+      function updateSwitchUI(id, enabled) {
+        const btn = $(id);
+        if (!btn) return;
+        btn.classList.toggle('active', enabled);
+        btn.setAttribute('aria-checked', String(enabled));
+        btn.textContent = enabled ? 'Enabled' : 'Off';
+      }
+
+      function updateBreathworkUI() {
+        updateSwitchUI('breathworkToggleBtn', breathworkEnabled);
+      }
+
+      function updateBellUI() {
+        updateSwitchUI('bellToggleBtn', chimesEnabled);
+      }
+
+      function updateNotifUI() {
+        updateSwitchUI('notifToggleBtn', notificationsEnabled);
+      }
+
+      const breathworkToggleBtn = $('breathworkToggleBtn');
+      if (breathworkToggleBtn) {
+        breathworkToggleBtn.addEventListener('click', () => {
+          breathworkEnabled = !breathworkEnabled;
+          savePreference('breathwork_enabled', breathworkEnabled);
+          updateBreathworkUI();
+          vibrate(30);
+        });
+      }
+
+      const bellToggleBtn = $('bellToggleBtn');
+      if (bellToggleBtn) {
+        bellToggleBtn.addEventListener('click', () => {
+          ensureAudio();
+          chimesEnabled = !chimesEnabled;
+          savePreference('chimes', chimesEnabled);
+          updateBellUI();
+          vibrate(30);
+          if (chimesEnabled) {
+            playTone(528, 1.0, 0.04);
+            showToast('Session bells enabled');
+          } else {
+            showToast('Session bells muted');
+          }
+        });
+      }
+
+      const notifToggleBtn = $('notifToggleBtn');
+      if (notifToggleBtn) {
+        notifToggleBtn.addEventListener('click', async () => {
+          if (!notificationsEnabled) {
+            const plugin = getLocalNotificationsPlugin();
+            if (plugin) {
+              try {
+                let perm = await plugin.checkPermissions();
+                if (perm?.display !== 'granted') {
+                  perm = await plugin.requestPermissions();
+                }
+                if (perm?.display !== 'granted') {
+                  notificationsEnabled = false;
+                  savePreference('notifications', false);
+                  updateNotifUI();
+                  showToast('Enable notifications in Android Settings');
+                  return;
+                }
+              } catch (_) {
+                showToast('Could not enable notifications');
+                return;
+              }
+            }
+            notificationsEnabled = true;
+            savePreference('notifications', true);
+            updateNotifUI();
+            if (appState === STATE.RUNNING) {
+              scheduleFocusNotification(targetTime, selectedMinutes);
+            }
+            showToast('Completion notifications enabled');
+          } else {
+            notificationsEnabled = false;
+            savePreference('notifications', false);
+            updateNotifUI();
+            cancelFocusNotification();
+            showToast('Completion notifications off');
+          }
+          vibrate(30);
+        });
+      }
+
+      /* ==========================================================
+         SOUNDSCAPES MODAL HANDLERS (Accessible + Live Preview)
+         ========================================================== */
+      let soundVisible = false;
+      let soundReturnEl = null;
+
+      function openSoundModal() {
+        soundReturnEl = document.activeElement;
+        $('soundOverlay').hidden = false;
+        $('soundOverlay').classList.add('visible');
+        soundVisible = true;
+        document.querySelector('.app-shell').inert = true;
+        document.querySelectorAll('.sound-card').forEach(card => {
+          card.classList.toggle('active', soundOn && card.getAttribute('data-sound') === currentTrack);
+        });
+        $('soundVolSlider').value = Math.round(ambientVolume * 100);
+        $('soundVolLabel').textContent = Math.round(ambientVolume * 100) + '%';
+        $('soundCloseBtn').focus();
+      }
+
+      function closeSoundModal() {
+        $('soundOverlay').classList.remove('visible');
+        $('soundOverlay').hidden = true;
+        soundVisible = false;
+        document.querySelector('.app-shell').inert = false;
+        if (isPreviewingAudio && appState !== STATE.RUNNING) {
+          stopAmbientSound(false);
+        } else if (soundOn && appState === STATE.RUNNING) {
+          isPreviewingAudio = false;
+          startAmbientSound(false);
+        }
+        if (soundReturnEl && typeof soundReturnEl.focus === 'function') {
+          soundReturnEl.focus();
+        }
+      }
+
+      $('soundCloseBtn').addEventListener('click', closeSoundModal);
+      $('soundOverlay').addEventListener('click', (e) => {
+        if (e.target === $('soundOverlay')) closeSoundModal();
+      });
+
+      $('soundChip').addEventListener('click', openSoundModal);
+
+      $('soundOffBtn').addEventListener('click', () => {
+        soundOn = false;
+        updateSoundIcon();
+        savePreference('sound', false);
+        stopAmbientSound(true);
+        document.querySelectorAll('.sound-card').forEach(c => c.classList.remove('active'));
+        updateSoundChip();
+        closeSoundModal();
+        showToast('Ambient sound turned off');
+      });
+
+      $('soundGrid').addEventListener('click', (e) => {
+        const card = e.target.closest('.sound-card');
+        if (!card) return;
+        const sound = card.getAttribute('data-sound');
+        if (!sound) return;
+        ensureAudio();
+        currentTrack = sound;
+        savePreference('soundtrack', currentTrack);
+        document.querySelectorAll('.sound-card').forEach(c => c.classList.remove('active'));
+        card.classList.add('active');
+        if (!soundOn) {
+          soundOn = true;
+          updateSoundIcon();
+          savePreference('sound', true);
+        }
+        startAmbientSound(appState !== STATE.RUNNING);
+        updateSoundChip();
+        showToast((appState === STATE.RUNNING ? 'Playing: ' : 'Preview: ') + (SOUND_NAMES[currentTrack] || currentTrack));
+      });
+
+      $('soundVolSlider').addEventListener('input', (e) => {
+        const val = parseInt(e.target.value, 10);
+        ambientVolume = val / 100;
+        $('soundVolLabel').textContent = val + '%';
+        savePreference('volume', ambientVolume);
+        if (ambientAudio && !ambientAudio.paused) {
+          ambientAudio.volume = ambientVolume;
+        }
+      });
 
       function persistSession() {
         savePreference('session', { version: 1, state: appState, selectedMinutes, totalMs, remainingMs, targetTime, breathStartTime, breathingWasSkipped });
@@ -2396,14 +4314,235 @@
         breathingWasSkipped = session.breathingWasSkipped === true;
         setState(session.state);
         setProgressRing(remainingMs / totalMs);
-        if (appState === STATE.RUNNING) tickTimer();
-        if (appState === STATE.BREATHING) tickBreathing();
+        if (hourglass) {
+          const elapsed = totalMs - remainingMs;
+          const prog = totalMs > 0 ? Math.max(0, Math.min(1, elapsed / totalMs)) : 0;
+          hourglass.updateProgress(prog);
+          if (appState === STATE.RUNNING) hourglass.start();
+          else if (appState === STATE.PAUSED) hourglass.pause();
+          else if (appState === STATE.COMPLETE) hourglass.complete();
+          hourglass.render(performance.now());
+        }
+        if (appState === STATE.RUNNING) {
+          requestWakeLock();
+          tickTimer();
+        }
+        if (appState === STATE.BREATHING) {
+          requestWakeLock();
+          tickBreathing();
+        }
       }
       window.addEventListener('pagehide', persistSession);
       const savedSession = loadPreference('session', null);
       loadPreferences();
       renderUI();
       restoreSession(savedSession);
+
+      // ---- CalmClock Living Hourglass Initialization & Lifecycle ----
+      function resizeHourglass() {
+        if (!hourglassCanvas || !hourglass) return;
+        const rect = hourglassCanvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 3);
+        const w = Math.round(rect.width || 340);
+        const h = Math.round(rect.height || 380);
+        if (hourglassCanvas.width !== w * dpr || hourglassCanvas.height !== h * dpr) {
+          hourglassCanvas.width = w * dpr;
+          hourglassCanvas.height = h * dpr;
+        }
+        hourglass.render(performance.now());
+      }
+      window.addEventListener('resize', resizeHourglass);
+
+      // Reduced motion observer
+      try {
+        const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+        hourglass.setReducedMotion(mediaQuery.matches);
+        mediaQuery.addEventListener('change', (e) => hourglass.setReducedMotion(e.matches));
+      } catch (_) {}
+
+      // Touch, Pointer & Gesture Interactive Controls
+      const timerStage = $('timerStage');
+      let touchActive = false;
+      let lastTapTime = 0;
+      let touchStartX = 0;
+      let touchStartY = 0;
+
+      if (timerStage) {
+        // Desktop Mouse Move (Perspective Tilt)
+        timerStage.addEventListener('mousemove', (e) => {
+          if (hourglass.reducedMotion || touchActive) return;
+          const rect = timerStage.getBoundingClientRect();
+          const normX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+          const normY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+          hourglass.setTilt(normX * 1.1, normY * 1.1);
+        });
+
+        timerStage.addEventListener('mouseleave', () => {
+          if (!touchActive) hourglass.setTilt(0, 0);
+        });
+
+        // Mouse Click: Add ripple pulse
+        timerStage.addEventListener('click', (e) => {
+          if (touchActive) return;
+          const rect = timerStage.getBoundingClientRect();
+          const normX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+          const normY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+          hourglass.addRipple(normX, normY);
+        });
+
+        // Mobile Touch Events: Ultra-Smooth 3D Perspective Tilt & Double-Tap to Start/Pause
+        timerStage.addEventListener('touchstart', (e) => {
+          if (!e.touches || !e.touches[0]) return;
+          touchActive = true;
+          const t = e.touches[0];
+          touchStartX = t.clientX;
+          touchStartY = t.clientY;
+          const rect = timerStage.getBoundingClientRect();
+          const normX = ((t.clientX - rect.left) / rect.width - 0.5) * 2;
+          const normY = ((t.clientY - rect.top) / rect.height - 0.5) * 2;
+          hourglass.setTilt(normX * 1.25, normY * 1.25);
+        }, { passive: true });
+
+        timerStage.addEventListener('touchmove', (e) => {
+          if (!touchActive || !e.touches || !e.touches[0]) return;
+          const t = e.touches[0];
+          const rect = timerStage.getBoundingClientRect();
+          const normX = ((t.clientX - rect.left) / rect.width - 0.5) * 2;
+          const normY = ((t.clientY - rect.top) / rect.height - 0.5) * 2;
+          hourglass.setTilt(normX * 1.35, normY * 1.35);
+        }, { passive: true });
+
+        timerStage.addEventListener('touchend', (e) => {
+          touchActive = false;
+          hourglass.setTilt(0, 0);
+          const changedTouch = e.changedTouches && e.changedTouches[0];
+          if (changedTouch) {
+            const dist = Math.hypot(changedTouch.clientX - touchStartX, changedTouch.clientY - touchStartY);
+            if (dist < 22) {
+              // Valid Tap: Trigger ripple & haptics
+              const rect = timerStage.getBoundingClientRect();
+              const normX = ((changedTouch.clientX - rect.left) / rect.width - 0.5) * 2;
+              const normY = ((changedTouch.clientY - rect.top) / rect.height - 0.5) * 2;
+              hourglass.addRipple(normX, normY);
+              vibrate(25);
+
+              // Double Tap Detection: Toggle Start / Pause
+              const now = performance.now();
+              if (now - lastTapTime < 320) {
+                if (appState === STATE.RUNNING) {
+                  pauseTimer();
+                  vibrate([30, 40, 30]);
+                } else if (appState === STATE.IDLE || appState === STATE.PAUSED) {
+                  startTimer();
+                  vibrate(45);
+                }
+                lastTapTime = 0;
+              } else {
+                lastTapTime = now;
+              }
+            }
+          }
+        }, { passive: true });
+
+        timerStage.addEventListener('touchcancel', () => {
+          touchActive = false;
+          hourglass.setTilt(0, 0);
+        }, { passive: true });
+      }
+
+      // Gyroscope / DeviceOrientation (Ambient 3D parallax on phone tilt)
+      window.addEventListener('deviceorientation', (e) => {
+        if (touchActive || hourglass.reducedMotion || appState === STATE.BREATHING) return;
+        if (e.gamma !== null && e.beta !== null) {
+          const normX = Math.max(-1, Math.min(1, e.gamma / 28));
+          const normY = Math.max(-1, Math.min(1, (e.beta - 45) / 32));
+          hourglass.setTilt(normX * 0.55, normY * 0.55);
+        }
+      }, { passive: true });
+
+      // Refresh-Rate Independent Render Loop (60Hz / 90Hz / 120Hz Delta-Time Synchronization)
+      let lastAnimTime = performance.now();
+      function hourglassAnimLoop(now) {
+        const dt = Math.min((now - lastAnimTime) / 1000, 0.05) || 0.016;
+        lastAnimTime = now;
+
+        const needsRender = appState === STATE.RUNNING ||
+                            (appState === STATE.IDLE && !hourglass.reducedMotion) ||
+                            (appState === STATE.COMPLETE && !hourglass.reducedMotion) ||
+                            hourglass.launchStartTime > 0 ||
+                            hourglass.ripples.length > 0 ||
+                            Math.abs(hourglass.tiltX - hourglass.targetTiltX) > 0.001 ||
+                            Math.abs(hourglass.tiltY - hourglass.targetTiltY) > 0.001;
+        if (needsRender && appState !== STATE.BREATHING && document.visibilityState === 'visible' && !statsVisible && !soundVisible) {
+          hourglass.render(now, dt);
+        }
+        requestAnimationFrame(hourglassAnimLoop);
+      }
+      requestAnimationFrame(hourglassAnimLoop);
+      resizeHourglass();
+
+      let launchPlayed = false;
+      window.__calmClockOnSplashExit = function () {
+        if (launchPlayed) return;
+        launchPlayed = true;
+        if (!hourglass || hourglass.reducedMotion) return;
+        body.classList.add('launch-bloom');
+        hourglass.playLaunchFlourish();
+        setTimeout(() => body.classList.remove('launch-bloom'), 1050);
+      };
+
+      requestAnimationFrame(() => {
+        resizeHourglass();
+        requestAnimationFrame(() => {
+          try {
+            window.CalmNative?.notifyAppReady?.();
+          } catch (_) {}
+          if (!window.Capacitor?.isNativePlatform?.()) {
+            window.__calmClockOnSplashExit();
+          } else {
+            setTimeout(() => {
+              if (!launchPlayed) window.__calmClockOnSplashExit();
+            }, 600);
+          }
+        });
+      });
+
+      // Display refresh-rate auto-optimizer (auto-synchronizes animations to 60Hz, 90Hz, 120Hz)
+      (function detectDisplayHz() {
+        let frameCount = 0;
+        let startTime = performance.now();
+        function checkFrame(now) {
+          frameCount++;
+          if (now - startTime >= 400) {
+            const calculatedFps = Math.round((frameCount * 1000) / (now - startTime));
+            const hz = calculatedFps > 105 ? 120 : (calculatedFps > 75 ? 90 : 60);
+            document.documentElement.dataset.refreshRate = String(hz);
+            return;
+          }
+          requestAnimationFrame(checkFrame);
+        }
+        requestAnimationFrame(checkFrame);
+      })();
+
+      window.__calmClockHandleBack = function () {
+        if (customDurationInput && !customDurationInput.hidden) {
+          hideCustomInput();
+          return true;
+        }
+        if (soundVisible) {
+          closeSoundModal();
+          return true;
+        }
+        if (statsVisible) {
+          closeStats();
+          return true;
+        }
+        if (focusMode) {
+          toggleFocusMode();
+          return true;
+        }
+        return false;
+      };
 
     })();
   </script>

@@ -12,3 +12,7 @@ android/app/src/main/assets/public/
 keystore.properties
 .env
 artifacts-*.log
+*.log
+sounds_original/
+release/
+*.apk

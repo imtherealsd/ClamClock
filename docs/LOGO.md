@@ -9,4 +9,4 @@ The source artwork is [assets/calmclock-logo-1024.png](../assets/calmclock-logo-
 
 The Play Console icon is a 512×512 32-bit PNG and is kept below the 1 MB upload limit. The artwork stays inside an approximately 80% safe area so Play and launcher masks do not crop the clock mark. The logo contains no text, badges, prices, or store-ranking claims.
 
-Google Play uses a separate feature graphic for the store listing; it is not the app icon and will need a 1024×500 image if you add one later.
+Google Play uses a separate feature graphic for the store listing (`1024×500`), generated at [`docs/feature-graphic.png`](feature-graphic.png).
